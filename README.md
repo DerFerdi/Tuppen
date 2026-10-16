@@ -14,7 +14,7 @@ Like many traditional card games, Tuppen has regional and table-specific variati
 
 ## Features
 
-TUPPEN 1.0 is available on the App Store with two computer opponents and the original fixed ruleset. The features below describe the combined V2–V4 update on the development branch, which has not yet been published as an App Store update. Opponent-count selection, difficulty selection, and House Rules are not included in the published 1.0 version.
+TUPPEN 1.0 is available on the App Store with two computer opponents and the original fixed ruleset. The features below describe the combined V2–V4 update being prepared as TUPPEN 1.1.0, which has not yet been published. Opponent-count selection, difficulty selection, and House Rules are not included in the published 1.0 version.
 
 - Fully offline play for one human player, with a choice of one to three computer opponents for each new match.
 - Easy, Medium, or Hard computer difficulty, shared by all opponents in the match. The default is two opponents on Medium.
@@ -120,7 +120,7 @@ The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only p
 
 ## Roadmap
 
-The current development branch implements V2 opponent-count selection, V3 difficulty, and V4 House Rules, including their interface. These changes will form one combined update and remain unreleased. The published App Store version is TUPPEN 1.0 with the V1 scope below. V5 remains a future plan without a release schedule.
+The repository implements V2 opponent-count selection, V3 difficulty, and V4 House Rules, including their interface. These changes are being prepared for the combined TUPPEN 1.1.0 update and remain unreleased. The published App Store version is TUPPEN 1.0 with the V1 scope below. V5 remains a future plan without a release schedule.
 
 ### V1
 
