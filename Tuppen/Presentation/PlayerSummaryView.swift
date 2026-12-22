@@ -9,10 +9,9 @@ struct PlayerSummaryView: View {
     var addedStrokes = 0
     var compact = false
     var narrow = false
-    @Environment(AppPreferences.self) private var preferences
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var strings: GameStrings { preferences.strings }
+    private var strings: GameStrings { model.tableStrings }
 
     var body: some View {
         Group {
@@ -41,8 +40,15 @@ struct PlayerSummaryView: View {
         .dynamicTypeSize(...(compact || narrow ? DynamicTypeSize.xLarge : .xxLarge))
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(strings.player(player.id, in: view))
+        .accessibilityLabel(displayName)
         .accessibilityValue(accessibilitySummary)
+    }
+
+    private var displayName: String {
+        if player.id == view.player, let name = strings.seats?.first(where: { $0.id == player.id })?.name {
+            return strings.text("\(strings.text("You")): \(name)")
+        }
+        return strings.player(player.id, in: view)
     }
 
     private var name: some View {
@@ -52,7 +58,7 @@ struct PlayerSummaryView: View {
                     .font(.caption2.weight(.semibold))
                     .accessibilityLabel(thinking ? strings.text("Thinking") : strings.text("Trick winner"))
             }
-            Text(strings.player(player.id, in: view))
+            Text(displayName)
                 .font((narrow ? Font.footnote : .subheadline).weight(highlighted ? .semibold : .regular))
                 .lineLimit(1).minimumScaleFactor(narrow ? 0.75 : 0.8)
         }
@@ -123,7 +129,7 @@ struct PlayerSummaryView: View {
         if highlighted { parts.append(strings.text("Trick winner")) }
         if case .knocked = reaction { parts.append(strings.text("Knocked")) }
         if case .held = reaction { parts.append(strings.text("HOLDS")) }
-        if !model.isBusy {
+        if !model.isBusy && !model.awaitingAuthority {
             switch view.roundPhase {
             case .playing(let turn) where turn.player == player.id:
                 parts.append(strings.text("To play"))

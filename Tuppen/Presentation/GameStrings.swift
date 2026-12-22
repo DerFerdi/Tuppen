@@ -4,6 +4,7 @@ import Foundation
 /// outside Text. SwiftUI receives the same locale for native formatting.
 struct GameStrings {
     let locale: Locale
+    var seats: [RoomSeat]? = nil
 
     func text(_ value: String.LocalizationValue) -> String {
         let code = locale.language.languageCode?.identifier ?? "en"
@@ -13,9 +14,16 @@ struct GameStrings {
 
     func player(_ id: PlayerID, in view: PlayerView) -> String {
         if id == view.player { return text("You") }
+        if let seat = seats?.first(where: { $0.id == id }) { return name(of: seat) }
         let opponents = view.players.filter { $0.id != view.player }
         let number = (opponents.firstIndex { $0.id == id } ?? 0) + 1
         return text("Opponent \(number)")
+    }
+
+    func name(of seat: RoomSeat) -> String {
+        if let name = seat.name { return name }
+        // Number by seat so a takeover cannot rename the other computers.
+        return text("Computer \(seat.id.rawValue + 1)")
     }
 
     func opponents(_ count: BotCount) -> String {

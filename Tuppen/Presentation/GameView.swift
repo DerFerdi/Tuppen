@@ -2,12 +2,11 @@ import SwiftUI
 
 struct GameView: View {
     @Environment(AppModel.self) private var model
-    @Environment(AppPreferences.self) private var preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @AppStorage("hasDiscoveredTableKnock") private var hasDiscoveredKnock = false
     @Namespace private var cardMotion
-    private var strings: GameStrings { preferences.strings }
+    private var strings: GameStrings { model.tableStrings }
 
     var body: some View {
         @Bindable var model = model
@@ -41,7 +40,8 @@ struct GameView: View {
                         .frame(height: 88)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(strings.text("Current decision"))
-                        .accessibilityValue(model.isBusy ? strings.text("Play is in progress.") : strings.actionPrompt(in: table.view))
+                        .accessibilityValue(model.isBusy || model.awaitingAuthority
+                                            ? strings.text("Play is in progress.") : strings.actionPrompt(in: table.view))
                         .accessibilitySortPriority(70)
                         HandView(cards: table.hand, namespace: cardMotion, eightCardRule: table.view.isEightCardRule)
                             .frame(height: handHeight)
@@ -73,13 +73,25 @@ struct GameView: View {
 
     private var navigation: some View {
         HStack {
-            Button { model.path = [] } label: {
-                Image(systemName: "chevron.left").font(.body.weight(.medium))
+            Button {
+                if model.room == nil { model.path = [] }
+                else { model.confirmingDeparture = true }
+            } label: {
+                Image(systemName: model.room == nil ? "chevron.left" : "rectangle.portrait.and.arrow.right")
+                    .font(.body.weight(.medium))
                     .frame(width: 44, height: 44, alignment: .leading)
             }
-            .accessibilityLabel(strings.text("Back to Home"))
+            .accessibilityLabel(strings.text(model.room == nil ? "Back to Home" : "Leave Room"))
             Spacer()
-            if model.isSkippingToResult {
+            if let room = model.room, let table = model.table {
+                let status = strings.onlineStatus(room.phase, view: table.view, pending: room.pending, presenting: model.isBusy)
+                Label(status, systemImage: "network")
+                    .font(.caption.weight(.medium))
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .accessibilityLabel(strings.text("Online"))
+                    .accessibilityValue(status)
+                Spacer()
+            } else if model.isSkippingToResult {
                 ProgressView().accessibilityLabel(strings.text("Finishing match…"))
             } else if model.canSkipToResult {
                 Button { Task { await model.skipToResult() } } label: {
@@ -97,8 +109,10 @@ struct GameView: View {
                     model.isShowingMatchInformation = true
                 }
                 .disabled(model.isBusy)
-                NavigationLink(strings.text("Settings"), value: AppScreen.settings)
-                NavigationLink(strings.text("Statistics"), value: AppScreen.statistics)
+                if model.room == nil {
+                    NavigationLink(strings.text("Settings"), value: AppScreen.settings)
+                    NavigationLink(strings.text("Statistics"), value: AppScreen.statistics)
+                }
             } label: {
                 Image(systemName: "ellipsis").font(.body.weight(.medium))
                     .frame(width: 44, height: 44, alignment: .trailing)
@@ -117,9 +131,11 @@ struct GameView: View {
     }
 
     private func playerSummary(_ player: PublicPlayerState, table: TablePresentation, compact: Bool = false) -> some View {
-        PlayerSummaryView(
+        let deciding = model.room != nil && !compact && !model.isBusy && !model.awaitingAuthority
+            && table.view.decisionPlayer == player.id
+        return PlayerSummaryView(
             player: player, view: table.view,
-            thinking: table.thinkingPlayer == player.id,
+            thinking: table.thinkingPlayer == player.id || deciding,
             highlighted: table.highlightedWinner == player.id,
             reaction: table.reactions[player.id],
             addedStrokes: table.strokeChanges.first(where: { $0.player == player.id })?.amount ?? 0,
@@ -138,6 +154,7 @@ struct GameView: View {
                     VStack(spacing: 8) {
                         Text(strings.notice(.event(.fourPicturesRevealed(hand)), in: table.view))
                             .font(.caption).multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(0.8)
                         HStack(spacing: 6) {
                             ForEach(hand.cards, id: \.self) { card in
                                 CardView(card: card)
@@ -177,7 +194,10 @@ struct GameView: View {
     }
 
     @ViewBuilder private func context(_ table: TablePresentation) -> some View {
-        if model.automaticWorkFailed {
+        if let room = model.room, room.phase == .interrupted || room.phase == .reconnecting {
+            Text(strings.text(room.phase == .interrupted ? "Connection Interrupted" : "Reconnecting to the host…"))
+                .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+        } else if model.automaticWorkFailed {
             Button(strings.text("Retry")) { Task { await model.retry() } }
                 .buttonStyle(.bordered).disabled(model.isBusy)
         } else if model.canSubmit(.respondToFourPictures(.challenge)) {
@@ -211,10 +231,12 @@ struct GameView: View {
         } else if let outcome = table.roundOutcome {
             Text(roundMessage(outcome, table: table))
                 .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                .lineLimit(3).minimumScaleFactor(0.8)
                 .transition(.opacity)
         } else if let winner = table.highlightedWinner {
             Text(strings.text("Trick \(table.trick.number) · Winner: \(strings.player(winner, in: table.view))"))
                 .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                .lineLimit(3).minimumScaleFactor(0.8)
                 .transition(.opacity)
         } else if model.canSubmit(.claimFourPictures) || (voiceOverEnabled && model.canKnock) {
             HStack(spacing: 12) {

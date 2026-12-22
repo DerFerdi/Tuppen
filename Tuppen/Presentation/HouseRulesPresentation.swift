@@ -42,15 +42,17 @@ enum HouseRuleOption: CaseIterable, Identifiable {
 
 extension AppModel {
     func selectMaximumStrokes(_ maximum: MaximumStrokes) {
-        updateHouseRules(maximum: maximum)
+        newMatchHouseRules = newMatchHouseRules.selecting(maximum: maximum)
     }
 
     func selectHouseRule(_ option: HouseRuleOption, enabled: Bool) {
-        updateHouseRules(option: option, enabled: enabled)
+        newMatchHouseRules = newMatchHouseRules.selecting(option: option, enabled: enabled)
     }
+}
 
-    private func updateHouseRules(maximum: MaximumStrokes? = nil, option: HouseRuleOption? = nil, enabled: Bool = false) {
-        let old = newMatchHouseRules
+extension HouseRules {
+    func selecting(maximum: MaximumStrokes? = nil, option: HouseRuleOption? = nil, enabled: Bool = false) -> HouseRules {
+        let old = self
         let pictures = option == .fourPictures ? enabled : old.fourPictures
         // Turning off the parent clears its dependent selection. The domain
         // initializer still validates every configuration produced by the form.
@@ -61,8 +63,8 @@ extension AppModel {
             fourPictures: pictures,
             fourPicturesBluffing: pictures && (option == .bluffing ? enabled : old.fourPicturesBluffing),
             eightCardRule: option == .eightCardRule ? enabled : old.eightCardRule
-        ) else { return }
-        newMatchHouseRules = rules
+        ) else { return old }
+        return rules
     }
 }
 

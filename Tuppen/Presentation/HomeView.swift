@@ -31,6 +31,10 @@ struct HomeView: View {
                         .foregroundStyle(TableStyle.onAccent)
                 }
                 Button(strings.text("New Game")) { model.chooseNewMatch() }
+                    .buttonStyle(.bordered)
+                NavigationLink(value: AppScreen.friends) {
+                    Label(strings.text("Play with Friends"), systemImage: "person.2")
+                }
                 .buttonStyle(.bordered)
             }
             .controlSize(.large)

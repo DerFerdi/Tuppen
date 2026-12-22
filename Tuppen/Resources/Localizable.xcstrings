@@ -603,6 +603,40 @@
         }
       }
     },
+    "A computer may take your seat. You cannot rejoin this match." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Computergegner kann deinen Platz übernehmen. Du kannst dieser Partie nicht wieder beitreten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computer may take your seat. You cannot rejoin this match."
+          }
+        }
+      }
+    },
+    "A computer took over for %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Computergegner hat für %@ übernommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computer took over for %@."
+          }
+        }
+      }
+    },
     "A normal round has four tricks. Only the fourth trick wins the round. Winning an earlier trick lets you lead the next one, but does not win the round." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -616,6 +650,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A normal round has four tricks. Only the fourth trick wins the round. Winning an earlier trick lets you lead the next one, but does not win the round."
+          }
+        }
+      }
+    },
+    "A rematch needs at least two connected players." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für eine Revanche müssen mindestens zwei Personen verbunden sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rematch needs at least two connected players."
+          }
+        }
+      }
+    },
+    "A room needs one host. Have one player create a new room and everyone else join." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Raum braucht genau einen Gastgeber. Eine Person erstellt einen neuen Raum, alle anderen treten bei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A room needs one host. Have one player create a new room and everyone else join."
           }
         }
       }
@@ -650,6 +718,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "After a Knock, Hold accepts the higher stake and keeps you in the round. If the stake rises from one to two and you later lose, you receive two strokes."
+          }
+        }
+      }
+    },
+    "After a match, choose Rematch to play again if everyone agrees. Online statistics are kept separately on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle nach der Partie „Revanche“, um erneut zu spielen, wenn alle einverstanden sind. Die Online-Statistik wird separat auf diesem Gerät gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a match, choose Rematch to play again if everyone agrees. Online statistics are kept separately on this device."
+          }
+        }
+      }
+    },
+    "As host, leaving closes the room for everyone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist der Gastgeber. Wenn du gehst, wird der Raum für alle geschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As host, leaving closes the room for everyone."
+          }
+        }
+      }
+    },
+    "Back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -773,6 +892,40 @@
         }
       }
     },
+    "Check the room code. Enter the first digit and all eight characters." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe den Raumcode. Gib die erste Ziffer und alle acht weiteren Zeichen ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the room code. Enter the first digit and all eight characters."
+          }
+        }
+      }
+    },
+    "Checking room and players…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum und Mitspieler werden geprüft …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking room and players…"
+          }
+        }
+      }
+    },
     "Choose seven or ten strokes. Reaching the chosen limit eliminates a player." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -807,6 +960,57 @@
         }
       }
     },
+    "Code copied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code kopiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code copied"
+          }
+        }
+      }
+    },
+    "Computer %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer %lld"
+          }
+        }
+      }
+    },
+    "Computer Opponent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computergegner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer Opponent"
+          }
+        }
+      }
+    },
     "Computer Opponents" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -820,6 +1024,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Computer Opponents"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung wird hergestellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting…"
+          }
+        }
+      }
+    },
+    "Connection Interrupted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung unterbrochen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Interrupted"
           }
         }
       }
@@ -854,6 +1109,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Count yourself as a player. Computer opponents fill any extra seats." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zähle dich selbst mit. Computergegner besetzen die übrigen Plätze."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count yourself as a player. Computer opponents fill any extra seats."
+          }
+        }
+      }
+    },
+    "Create Room" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum erstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Room"
           }
         }
       }
@@ -1024,6 +1330,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draw"
+          }
+        }
+      }
+    },
+    "Draws" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unentschieden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws"
           }
         }
       }
@@ -1249,6 +1572,23 @@
         }
       }
     },
+    "Everyone must use this code at the same time. Share it only with your group." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet diesen Code alle zur gleichen Zeit. Teile ihn nur mit deiner Gruppe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone must use this code at the same time. Share it only with your group."
+          }
+        }
+      }
+    },
     "Everyone still in receives strokes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1402,6 +1742,57 @@
         }
       }
     },
+    "Game Center is unavailable. Check your internet connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game Center ist nicht verfügbar. Prüfe deine Internetverbindung und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game Center is unavailable. Check your internet connection and try again."
+          }
+        }
+      }
+    },
+    "Game Center matchmaking is not configured for this version. Please try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spielersuche im Game Center ist für diese Version nicht eingerichtet. Versuche es später erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game Center matchmaking is not configured for this version. Please try again later."
+          }
+        }
+      }
+    },
+    "Guest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gast"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest"
+          }
+        }
+      }
+    },
     "Haptics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1538,6 +1929,23 @@
         }
       }
     },
+    "Host" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastgeber"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host"
+          }
+        }
+      }
+    },
     "House Rules" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1589,6 +1997,40 @@
         }
       }
     },
+    "Human players" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Human players"
+          }
+        }
+      }
+    },
+    "Human players: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Human players: %lld"
+          }
+        }
+      }
+    },
     "If the final remaining players would all be eliminated together, they play an eight-card tiebreak. Eight cards, eight tricks: only the eighth decides the match." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1636,6 +2078,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jack"
+          }
+        }
+      }
+    },
+    "Join Room" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum beitreten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join Room"
           }
         }
       }
@@ -1776,6 +2235,40 @@
         }
       }
     },
+    "Leave Room" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum verlassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave Room"
+          }
+        }
+      }
+    },
+    "Leave Room?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum verlassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave Room?"
+          }
+        }
+      }
+    },
     "Leave this round and receive %lld strokes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1851,6 +2344,23 @@
         }
       }
     },
+    "Lobby" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lobby"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lobby"
+          }
+        }
+      }
+    },
     "Match Information" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1864,6 +2374,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Match Information"
+          }
+        }
+      }
+    },
+    "Matches Lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlorene Partien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches Lost"
           }
         }
       }
@@ -1936,6 +2463,23 @@
         }
       }
     },
+    "Multiplayer is restricted. Check your Game Center and Screen Time settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrspielerspiele sind eingeschränkt. Prüfe die Einstellungen für Game Center und Bildschirmzeit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiplayer is restricted. Check your Game Center and Screen Time settings."
+          }
+        }
+      }
+    },
     "New Game" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2004,6 +2548,23 @@
         }
       }
     },
+    "Not Ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht spielbereit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Ready"
+          }
+        }
+      }
+    },
     "Off" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2017,6 +2578,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off"
+          }
+        }
+      }
+    },
+    "Offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
           }
         }
       }
@@ -2068,6 +2646,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On your turn, before your first card and your own Knock, exchange four picture cards for four new cards. Jack, Queen, King, and Ace count, including repeated ranks. You may exchange again while eligible."
+          }
+        }
+      }
+    },
+    "Online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online"
+          }
+        }
+      }
+    },
+    "Online play requires Game Center and an internet connection. Your offline game stays saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Onlinespielen brauchst du Game Center und eine Internetverbindung. Deine Offline-Partie bleibt gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online play requires Game Center and an internet connection. Your offline game stays saved."
+          }
+        }
+      }
+    },
+    "Online statistics could not be loaded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Online-Statistik konnte nicht geladen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online statistics could not be loaded."
+          }
+        }
+      }
+    },
+    "Online statistics could not be saved on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Online-Statistik konnte auf diesem Gerät nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online statistics could not be saved on this device."
           }
         }
       }
@@ -2174,6 +2820,23 @@
         }
       }
     },
+    "Paste Room Code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumcode einsetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste Room Code"
+          }
+        }
+      }
+    },
     "Play is in progress." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2208,6 +2871,23 @@
         }
       }
     },
+    "Play with Friends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Freunden spielen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play with Friends"
+          }
+        }
+      }
+    },
     "Playable" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2221,6 +2901,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Playable"
+          }
+        }
+      }
+    },
+    "Players" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Players"
           }
         }
       }
@@ -2378,6 +3075,74 @@
         }
       }
     },
+    "Ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielbereit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
+    "Reconnecting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederverbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting"
+          }
+        }
+      }
+    },
+    "Reconnecting to the host…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zum Gastgeber wird wiederhergestellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting to the host…"
+          }
+        }
+      }
+    },
+    "Rematch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revanche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rematch"
+          }
+        }
+      }
+    },
     "Reset All Statistics?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2391,6 +3156,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset All Statistics?"
+          }
+        }
+      }
+    },
+    "Reset Offline Statistics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline-Statistik zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Offline Statistics"
+          }
+        }
+      }
+    },
+    "Reset Online Statistics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online-Statistik zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Online Statistics"
           }
         }
       }
@@ -2425,6 +3224,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
+          }
+        }
+      }
+    },
+    "Room Closed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum geschlossen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room Closed"
+          }
+        }
+      }
+    },
+    "Room Code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumcode"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room Code"
           }
         }
       }
@@ -2548,6 +3381,91 @@
         }
       }
     },
+    "Share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "Sign in to Game Center in Settings, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich in den Einstellungen beim Game Center an und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Game Center in Settings, then try again."
+          }
+        }
+      }
+    },
+    "Sign in to Game Center. Create a room and share the code privately, or choose Join Room and enter the host’s code. Everyone joins at the same time." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich beim Game Center an. Erstelle einen Raum und teile den Code privat oder wähle „Raum beitreten“ und gib den Code des Gastgebers ein. Alle treten gleichzeitig bei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Game Center. Create a room and share the code privately, or choose Join Room and enter the host’s code. Everyone joins at the same time."
+          }
+        }
+      }
+    },
+    "Sign-in was cancelled. Sign in to Game Center to play online." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung abgebrochen. Melde dich beim Game Center an, um online zu spielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in was cancelled. Sign in to Game Center to play online."
+          }
+        }
+      }
+    },
+    "Signing in to Game Center…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung beim Game Center …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in to Game Center…"
+          }
+        }
+      }
+    },
     "Skip to Result" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2595,6 +3513,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spades"
+          }
+        }
+      }
+    },
+    "Spectating" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schaust zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spectating"
           }
         }
       }
@@ -2663,6 +3598,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Game"
+          }
+        }
+      }
+    },
+    "Start Rematch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revanche starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Rematch"
           }
         }
       }
@@ -2748,6 +3700,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stay below seven strokes"
+          }
+        }
+      }
+    },
+    "Stay connected. If a guest cannot reconnect, a computer may take over. If the host cannot return, the match ends without a result." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib verbunden. Kann ein Gast die Verbindung nicht wiederherstellen, übernimmt gegebenenfalls ein Computergegner. Kehrt der Gastgeber nicht zurück, endet die Partie ohne Ergebnis."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay connected. If a guest cannot reconnect, a computer may take over. If the host cannot return, the match ends without a result."
           }
         }
       }
@@ -2905,6 +3874,23 @@
         }
       }
     },
+    "The connection was interrupted. Check your internet connection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung wurde unterbrochen. Prüfe deine Internetverbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection was interrupted. Check your internet connection."
+          }
+        }
+      }
+    },
     "The fourth trick decides" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2918,6 +3904,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The fourth trick decides"
+          }
+        }
+      }
+    },
+    "The host chooses House Rules and can fill extra seats with computer opponents. Check the players and settings before you tap Ready." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Gastgeber wählt die Hausregeln und kann freie Plätze mit Computergegnern besetzen. Prüfe die Mitspieler und Einstellungen, bevor du auf „Spielbereit“ tippst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The host chooses House Rules and can fill extra seats with computer opponents. Check the players and settings before you tap Ready."
+          }
+        }
+      }
+    },
+    "The host could not accept this action. Check the current turn and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Gastgeber konnte den Spielzug nicht annehmen. Prüfe, wer am Zug ist, und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The host could not accept this action. Check the current turn and try again."
+          }
+        }
+      }
+    },
+    "The host is no longer available. The match ended without a result." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Gastgeber ist nicht mehr erreichbar. Die Partie ist ohne Ergebnis beendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The host is no longer available. The match ended without a result."
+          }
+        }
+      }
+    },
+    "The host starts once all guests are ready. Changing settings clears guest readiness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Gastgeber startet, sobald alle Gäste spielbereit sind. Nach Änderungen müssen alle Gäste erneut bestätigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The host starts once all guests are ready. Changing settings clears guest readiness."
           }
         }
       }
@@ -2939,6 +3993,23 @@
         }
       }
     },
+    "The match could not be synchronized. Create a new room to play again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Partie konnte nicht synchronisiert werden. Erstelle einen neuen Raum, um wieder zu spielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The match could not be synchronized. Create a new room to play again."
+          }
+        }
+      }
+    },
     "The match is a draw." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2952,6 +4023,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The match is a draw."
+          }
+        }
+      }
+    },
+    "The next hand starts automatically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nächste Hand beginnt automatisch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next hand starts automatically."
           }
         }
       }
@@ -2973,6 +4061,57 @@
         }
       }
     },
+    "The players could not connect. Create a new room and share the new code." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung ist fehlgeschlagen. Erstelle einen neuen Raum und teile den neuen Code."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The players could not connect. Create a new room and share the new code."
+          }
+        }
+      }
+    },
+    "The players do not match this room. Create a new room and share its code privately." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spieler passen nicht zu diesem Raum. Erstelle einen neuen Raum und teile den Code nur mit deiner Gruppe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The players do not match this room. Create a new room and share its code privately."
+          }
+        }
+      }
+    },
+    "The players have incompatible versions. Update TUPPEN on all devices." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Versionen sind nicht kompatibel. Aktualisiert TUPPEN auf allen Geräten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The players have incompatible versions. Update TUPPEN on all devices."
+          }
+        }
+      }
+    },
     "The remaining players continue with eight cards. Only the eighth trick decides the match." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2986,6 +4125,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The remaining players continue with eight cards. Only the eighth trick decides the match."
+          }
+        }
+      }
+    },
+    "The room has closed. Create or join a new room to play again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Raum wurde geschlossen. Erstelle einen neuen Raum oder tritt einem anderen bei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The room has closed. Create or join a new room to play again."
+          }
+        }
+      }
+    },
+    "The room timed out. Check that everyone is joining with the same code and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wartezeit ist abgelaufen. Prüft, ob ihr alle denselben Code verwendet, und versucht es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The room timed out. Check that everyone is joining with the same code and try again."
           }
         }
       }
@@ -3037,6 +4210,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thinking"
+          }
+        }
+      }
+    },
+    "This clears only your offline statistics. Your current match is kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine Offline-Statistik wird gelöscht. Deine laufende Partie bleibt erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This clears only your offline statistics. Your current match is kept."
+          }
+        }
+      }
+    },
+    "This clears only your online statistics on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine Online-Statistik auf diesem Gerät wird gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This clears only your online statistics on this device."
           }
         }
       }
@@ -3105,6 +4312,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TOK TOK"
+          }
+        }
+      }
+    },
+    "Total seats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plätze insgesamt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total seats"
           }
         }
       }
@@ -3194,6 +4418,23 @@
         }
       }
     },
+    "Waiting for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@"
+          }
+        }
+      }
+    },
     "Waiting for %@ to Challenge or Decline." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3224,6 +4465,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting for %@ to Hold or Pass."
+          }
+        }
+      }
+    },
+    "Waiting for confirmation…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf Bestätigung …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for confirmation…"
+          }
+        }
+      }
+    },
+    "Waiting for players…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf Mitspieler …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for players…"
           }
         }
       }
@@ -3449,6 +4724,23 @@
         }
       }
     },
+    "You will leave this room." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du verlässt diesen Raum."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will leave this room."
+          }
+        }
+      }
+    },
     "You Win" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3581,6 +4873,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your saved game could not be opened. Try again, or start a new game to replace it."
+          }
+        }
+      }
+    },
+    "Your turn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist am Zug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your turn"
           }
         }
       }

@@ -14,6 +14,7 @@ struct ContentView: View {
                 .navigationDestination(for: AppScreen.self) { screen in
                     switch screen {
                     case .game: GameView()
+                    case .friends: FriendsView(preferences: preferences, statistics: model.onlineStatistics)
                     case .tutorial: TutorialView()
                     case .statistics: StatisticsView()
                     case .settings: SettingsView()

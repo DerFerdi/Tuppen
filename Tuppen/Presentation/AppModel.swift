@@ -3,18 +3,23 @@ import Observation
 import OSLog
 
 enum AppScreen: Hashable {
-    case game, tutorial, statistics, settings
+    case game, friends, tutorial, statistics, settings
 }
 
 enum AppFailure: Equatable {
     case restore, save, reset
 }
 
-/// Main-actor state is presentation only. The actor-owned driver performs each
-/// disk transaction and returns restricted, immutable data for rendering.
+/// Offline and room tables have separate instances. Both render restricted
+/// updates, but only the offline instance may invoke the checkpoint driver.
 @MainActor @Observable
 final class AppModel {
     let preferences: AppPreferences
+    let onlineStatistics: OnlineStatisticsStore
+    let room: RoomController?
+    var confirmingDeparture = false
+    var showingRematch = false
+    @ObservationIgnored private var queuedUpdates: [SessionUpdate] = []
 
     var path: [AppScreen] = [] {
         didSet {
@@ -67,13 +72,20 @@ final class AppModel {
         preferences: AppPreferences,
         driver: SessionDriver = SessionDriver(), clock: any TableClock = ContinuousTableClock(),
         effects: any TableEffects = NativeTableEffects(),
-        announcements: any TableAnnouncements = NativeTableAnnouncements()
+        announcements: any TableAnnouncements = NativeTableAnnouncements(),
+        onlineStatistics: OnlineStatisticsStore = OnlineStatisticsStore(),
+        room: RoomController? = nil
     ) {
         self.preferences = preferences
+        self.onlineStatistics = onlineStatistics
+        self.room = room
         self.driver = driver
         self.clock = clock
         self.effects = effects
         self.announcements = announcements
+        room?.onUpdate = { [weak self] update, replace in
+            self?.receive(update, replacing: replace)
+        }
     }
 
     var view: PlayerView? { snapshot?.view }
@@ -83,7 +95,20 @@ final class AppModel {
     var canRetryRestore: Bool { hasLoaded && snapshot == nil && !isBusy }
     var canKnock: Bool { canSubmit(.knock) }
     var isSkippingToResult: Bool { skipRequest != nil }
-    var canSkipToResult: Bool { canPresent && isEliminatedSpectator && !isSkippingToResult && failure == nil }
+    var canSkipToResult: Bool { room == nil && canPresent && isEliminatedSpectator && !isSkippingToResult && failure == nil }
+
+    var tableStrings: GameStrings {
+        GameStrings(locale: preferences.locale, seats: room?.playingSeats)
+    }
+
+    var awaitingAuthority: Bool {
+        guard let room else { return false }
+        return room.pending || room.isInterrupted
+    }
+
+    private var spokenStrings: GameStrings {
+        GameStrings(locale: presentationLocale, seats: room?.playingSeats)
+    }
 
     private var isEliminatedSpectator: Bool {
         guard let view, view.matchPhase.isActive else { return false }
@@ -95,7 +120,9 @@ final class AppModel {
     }
 
     func canSubmit(_ action: GameAction) -> Bool {
-        !isBusy && view?.legalActions.contains(action) == true
+        guard !isBusy, view?.legalActions.contains(action) == true else { return false }
+        guard let room else { return true }
+        return canPresent && !confirmingDeparture && room.canAct && !room.pending && room.localPlayer == view?.player
     }
 
     func load() async {
@@ -125,6 +152,10 @@ final class AppModel {
     }
     func submit(_ action: GameAction) async {
         guard canSubmit(action) else { return }
+        if let room {
+            room.submit(action)
+            return
+        }
         await perform(.submit(action))
     }
     func nextRound() async { await perform(.nextRound) }
@@ -153,7 +184,7 @@ final class AppModel {
     }
 
     func resume() async {
-        guard !isSkippingToResult else { return }
+        guard room == nil, !isSkippingToResult else { return }
         // A quick foreground/navigation return can race the cancelled task's
         // cleanup. Wait for its one in-flight transaction before resuming.
         if let work {
@@ -178,7 +209,7 @@ final class AppModel {
     }
 
     private func perform(_ command: Command) async {
-        guard !isBusy, !isSkippingToResult || command == .skipToResult else { return }
+        guard room == nil, !isBusy, !isSkippingToResult || command == .skipToResult else { return }
         isBusy = true
         failure = nil
         automaticWorkFailed = false
@@ -272,7 +303,7 @@ final class AppModel {
                 try await present(update, skipping: skipsPresentation)
             }
             if canPresent, let view, !view.legalActions.isEmpty {
-                try await speak(GameStrings(locale: presentationLocale).actionPrompt(in: view))
+                try await speak(spokenStrings.actionPrompt(in: view))
             }
         } catch is CancellationError {
             // Cancellation discards choreography, never the committed state.
@@ -285,11 +316,12 @@ final class AppModel {
         }
     }
 
-    private var canPresent: Bool { path.last == .game && sceneIsActive && !isShowingMatchInformation }
+    private var canPresent: Bool { (room != nil || path.last == .game) && sceneIsActive && !isShowingMatchInformation }
 
     private func present(_ update: SessionUpdate, skipping: Bool = false) async throws {
-        // Publish authority immediately after the save, then reveal its public
-        // consequences. Controls remain gated until the whole sequence settles.
+        // A cancelled room animation may have been superseded by recovery.
+        // Offline work still has to publish its committed save on cancellation.
+        if room != nil { try Task.checkCancellation() }
         snapshot = update
         guard canPresent, !Task.isCancelled else { settle(); return }
         if skipping {
@@ -298,7 +330,7 @@ final class AppModel {
             // produce no animation, sound, haptic, or VoiceOver announcement.
             if let view = update.view, !view.matchPhase.isActive {
                 settle()
-                try await speak(GameStrings(locale: presentationLocale).matchResult(in: view))
+                try await speak(spokenStrings.matchResult(in: view))
             }
             return
         }
@@ -320,15 +352,15 @@ final class AppModel {
 
     private func speak(_ beat: TableBeat) async throws {
         if beat.announcesNotice, let notice = beat.frame.notice {
-            try await speak(GameStrings(locale: presentationLocale).notice(notice, in: beat.frame.view))
+            try await speak(spokenStrings.notice(notice, in: beat.frame.view))
             return
         }
         guard let event = beat.announcement else { return }
-        try await speak(GameStrings(locale: presentationLocale).announcement(event, in: beat.frame.view))
+        try await speak(spokenStrings.announcement(event, in: beat.frame.view))
     }
 
     private func speak(_ message: String) async throws {
-        guard voiceOverEnabled, canPresent, !message.isEmpty else { return }
+        guard !Task.isCancelled, voiceOverEnabled, canPresent, !message.isEmpty else { return }
         try await announcements.announce(message, locale: presentationLocale)
         try Task.checkCancellation()
     }
@@ -349,6 +381,12 @@ final class AppModel {
     private func cancelPresentation() {
         skipRequest = nil
         work?.cancel()
+        if room != nil {
+            if let last = queuedUpdates.last { snapshot = last }
+            queuedUpdates.removeAll()
+            work = nil
+            isBusy = false
+        }
         effects.stop()
         announcements.stop()
         settle()
@@ -365,5 +403,65 @@ final class AppModel {
         #if DEBUG
         Self.logger.error("Session operation failed: \(String(describing: error), privacy: .public)")
         #endif
+    }
+}
+
+extension AppModel {
+    /// The room has already checked identity and revision order. Network delivery
+    /// never waits for a card animation or a VoiceOver utterance to finish.
+    func receive(_ update: SessionUpdate, replacing: Bool) {
+        guard room != nil else { return }
+        if update.view?.matchPhase.isActive == true, showingRematch {
+            clearRoomTable()
+        }
+        // Other players can act while the information sheet is open. Return
+        // to the table so a public reveal or mandatory response stays visible.
+        if isShowingMatchInformation { isShowingMatchInformation = false }
+        // A recovery snapshot supersedes every outstanding frame. Also collapse
+        // a long backlog (for example during speech) to the latest legal position.
+        if replacing || !canPresent || queuedUpdates.count >= 24 {
+            cancelPresentation()
+            snapshot = update
+            settle()
+            return
+        }
+        queuedUpdates.append(update)
+        guard work == nil else { return }
+        isBusy = true
+        work = Task {
+            do {
+                while !queuedUpdates.isEmpty {
+                    try Task.checkCancellation()
+                    try await present(queuedUpdates.removeFirst())
+                    try Task.checkCancellation()
+                    if !queuedUpdates.isEmpty, let view, view.matchPhase.isActive, case .finished = view.roundPhase {
+                        // The host's reading interval can elapse during local
+                        // speech. Leave the recap on screen before the next deal.
+                        try await pause(.spectatorRound)
+                    }
+                    if queuedUpdates.isEmpty, let view, room?.canAct == true, !view.legalActions.isEmpty {
+                        try await speak(spokenStrings.actionPrompt(in: view))
+                    }
+                }
+            } catch {
+                // Cancellation already installed the newer frame. A failed
+                // clock or announcement can safely skip to the newest update.
+                if !Task.isCancelled { cancelPresentation() }
+                return
+            }
+            guard !Task.isCancelled else { return }
+            work = nil
+            isBusy = false
+        }
+    }
+
+    func clearRoomTable() {
+        guard room != nil else { return }
+        cancelPresentation()
+        snapshot = nil
+        settle()
+        showingRematch = false
+        confirmingDeparture = false
+        isShowingMatchInformation = false
     }
 }

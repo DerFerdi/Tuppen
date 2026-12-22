@@ -1,21 +1,29 @@
 import SwiftUI
 
-/// Reads the saved selection, never the mutable New Game draft.
+/// Reads the current match selection, independent of both setup drafts.
 struct MatchInformationView: View {
     let update: SessionUpdate
     @Environment(AppPreferences.self) private var preferences
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    private var strings: GameStrings { preferences.strings }
+    private var strings: GameStrings { model.tableStrings }
 
     var body: some View {
         NavigationStack {
             List {
                 if let view = update.view {
                     Section {
-                        if let count = update.botCount {
+                        if let room = model.room {
+                            ForEach(room.playingSeats) { seat in
+                                LabeledContent(strings.name(of: seat), value: strings.role(seat))
+                            }
+                            if room.playingSeats.contains(where: \.isBot), let difficulty = update.difficulty {
+                                LabeledContent(strings.text("Difficulty"), value: strings.difficulty(difficulty))
+                            }
+                        } else if let count = update.botCount {
                             LabeledContent(strings.text("Computer Opponents"), value: strings.opponents(count))
                         }
-                        if let difficulty = update.difficulty {
+                        if model.room == nil, let difficulty = update.difficulty {
                             LabeledContent(strings.text("Difficulty"), value: strings.difficulty(difficulty))
                         }
                     }

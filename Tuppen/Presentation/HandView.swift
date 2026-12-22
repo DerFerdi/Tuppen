@@ -48,7 +48,7 @@ struct HandView: View {
         .offset(y: reduceMotion ? 0 : abs(position) * 3 - (legal ? 4 : 0))
         .accessibilityLabel(preferences.strings.card(card))
         .accessibilityValue(model.view.map {
-            preferences.strings.cardAvailability(card, in: $0, busy: model.isBusy)
+            preferences.strings.cardAvailability(card, in: $0, busy: model.isBusy || model.awaitingAuthority)
         } ?? preferences.strings.text("Currently unavailable"))
         .accessibilityHint(legal ? preferences.strings.text("Play this card") : "")
         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))

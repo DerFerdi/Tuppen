@@ -3,11 +3,28 @@ import SwiftUI
 struct StatisticsView: View {
     @Environment(AppModel.self) private var model
     @Environment(AppPreferences.self) private var preferences
+    @State private var online = false
     private var strings: GameStrings { preferences.strings }
 
     var body: some View {
         List {
-            if model.snapshot != nil {
+            Picker(strings.text("Statistics"), selection: $online) {
+                Text(strings.text("Offline")).tag(false)
+                Text(strings.text("Online")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            if online {
+                let store = model.onlineStatistics
+                if store.isAvailable {
+                    ForEach(StatisticItem.items(in: store.totals, draws: store.draws)) { item in
+                        row(item.title, item.value)
+                    }
+                } else {
+                    Text(strings.text("Online statistics could not be loaded."))
+                        .foregroundStyle(.secondary)
+                    Button(strings.text("Retry")) { store.reload() }
+                }
+            } else if model.snapshot != nil {
                 ForEach(StatisticItem.items(in: model.statistics)) { item in
                     row(item.title, item.value)
                 }

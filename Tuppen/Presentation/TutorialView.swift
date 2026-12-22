@@ -38,6 +38,15 @@ struct TutorialView: View {
                         ruleExplanation(option.title, option.explanation)
                     }
                 }
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(strings.text("Play with Friends"))
+                        .font(.system(.title2, design: .serif, weight: .medium))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(strings.text("Sign in to Game Center. Create a room and share the code privately, or choose Join Room and enter the host’s code. Everyone joins at the same time."))
+                    Text(strings.text("The host chooses House Rules and can fill extra seats with computer opponents. Check the players and settings before you tap Ready."))
+                    Text(strings.text("Stay connected. If a guest cannot reconnect, a computer may take over. If the host cannot return, the match ends without a result."))
+                    Text(strings.text("After a match, choose Rematch to play again if everyone agrees. Online statistics are kept separately on this device."))
+                }
             }
             .padding(24)
             .frame(maxWidth: 560)

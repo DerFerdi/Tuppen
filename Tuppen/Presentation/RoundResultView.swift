@@ -5,8 +5,7 @@ struct RoundResultView: View {
     let outcome: RoundOutcome
     let changes: [StrokeChange]
     @Environment(AppModel.self) private var model
-    @Environment(AppPreferences.self) private var preferences
-    private var strings: GameStrings { preferences.strings }
+    private var strings: GameStrings { model.tableStrings }
 
     var body: some View {
         GeometryReader { geometry in
@@ -51,7 +50,17 @@ struct RoundResultView: View {
                 }
             }
             .padding(.bottom, 4)
-            if view.matchPhase.isActive {
+            if let room = model.room, view.matchPhase.isActive {
+                if room.phase == .interrupted || room.phase == .reconnecting {
+                    Text(strings.text("Connection Interrupted")).font(.callout)
+                } else if case .awaitingEightCardDeal = view.matchPhase {
+                    Text(strings.text("The remaining players continue with eight cards. Only the eighth trick decides the match."))
+                        .font(.callout).foregroundStyle(.secondary)
+                } else {
+                    Text(strings.text("The next hand starts automatically."))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            } else if view.matchPhase.isActive {
                 if case .awaitingEightCardDeal(let participants) = view.matchPhase, participants.contains(view.player) {
                     Text(strings.text("The remaining players continue with eight cards. Only the eighth trick decides the match."))
                         .font(.callout).foregroundStyle(.secondary)
@@ -77,13 +86,26 @@ struct RoundResultView: View {
     }
 
     @ViewBuilder private var matchActions: some View {
-        Button(strings.text("New Game")) { model.chooseNewMatch() }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(TableStyle.onAccent)
-        Button { model.path = [] } label: {
-            Text(strings.text("Home")).frame(minHeight: 44).contentShape(Rectangle())
+        if let room = model.room {
+            if room.isInterrupted {
+                Text(strings.text("Connection Interrupted")).font(.caption)
+            } else if room.canRematch {
+                Button(strings.text("Rematch")) { model.showingRematch = true }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(TableStyle.onAccent)
+            } else {
+                Text(strings.text("A rematch needs at least two connected players.")).font(.caption)
+            }
+            Button(strings.text("Leave Room")) { model.confirmingDeparture = true }
+        } else {
+            Button(strings.text("New Game")) { model.chooseNewMatch() }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(TableStyle.onAccent)
+            Button { model.path = [] } label: {
+                Text(strings.text("Home")).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .foregroundStyle(.secondary)
         }
-        .foregroundStyle(.secondary)
     }
 
     private var title: String {

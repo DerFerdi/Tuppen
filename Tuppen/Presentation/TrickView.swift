@@ -3,19 +3,20 @@ import SwiftUI
 struct TrickView: View {
     let table: TablePresentation
     let namespace: Namespace.ID
-    @Environment(AppPreferences.self) private var preferences
+    @Environment(AppModel.self) private var model
+    private var strings: GameStrings { model.tableStrings }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(preferences.strings.trickHeading(number: table.trick.number, in: table.view))
+            Text(strings.trickHeading(number: table.trick.number, in: table.view))
                 .font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
                 .dynamicTypeSize(...DynamicTypeSize.large)
                 .frame(height: 18)
                 .accessibilityHidden(true)
             // The engine supplies the original led suit even after its player
             // leaves. Reserve this line so revealing it cannot move the cards.
-            Text(table.trick.leadSuit.map { preferences.strings.text("Led suit: \(preferences.strings.suit($0))") } ?? "")
+            Text(table.trick.leadSuit.map { strings.text("Led suit: \(strings.suit($0))") } ?? "")
                 .font(.caption2).foregroundStyle(.secondary)
                 .dynamicTypeSize(...DynamicTypeSize.large)
                 .lineLimit(1).minimumScaleFactor(0.8)
@@ -29,7 +30,7 @@ struct TrickView: View {
         // Spatial card positions do not define reading order. Speak committed
         // cards in play order, including a passed player's public card.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(preferences.strings.text("Current trick"))
+        .accessibilityLabel(strings.text("Current trick"))
         .accessibilityValue(accessibilitySummary)
     }
 
@@ -77,8 +78,8 @@ struct TrickView: View {
         .rotationEffect(.degrees(reduceMotion ? 0 : table.seating.angle(for: play.player)))
         .zIndex(highlighted ? 1 : 0)
         .transition(reduceMotion ? .opacity : .offset(x: 0, y: play.player == table.view.player ? 45 : -35).combined(with: .opacity))
-        .accessibilityLabel(preferences.strings.text("\(preferences.strings.player(play.player, in: table.view)): \(preferences.strings.card(play.card))"))
-        .accessibilityValue(highlighted ? preferences.strings.text("Trick winner") : "")
+        .accessibilityLabel(strings.text("\(strings.player(play.player, in: table.view)): \(strings.card(play.card))"))
+        .accessibilityValue(highlighted ? strings.text("Trick winner") : "")
     }
 
     private func collectionOffset(in size: CGSize) -> CGSize {
@@ -88,7 +89,6 @@ struct TrickView: View {
     }
 
     private var accessibilitySummary: String {
-        let strings = preferences.strings
         var parts = [strings.trickHeading(number: table.trick.number, in: table.view)]
         if let suit = table.trick.leadSuit { parts.append(strings.text("Led suit: \(strings.suit(suit))")) }
         if table.trick.plays.isEmpty { parts.append(strings.text("No cards played yet.")) }

@@ -3,7 +3,9 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(AppPreferences.self) private var preferences
-    @State private var confirmingReset = false
+    @State private var confirmingOfflineReset = false
+    @State private var confirmingOnlineReset = false
+    @State private var onlineResetFailed = false
     private var strings: GameStrings { preferences.strings }
 
     var body: some View {
@@ -30,8 +32,28 @@ struct SettingsView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                Button(strings.text("Reset Statistics"), role: .destructive) { confirmingReset = true }
+            }
+            Section {
+                Button(strings.text("Reset Offline Statistics"), role: .destructive) { confirmingOfflineReset = true }
                     .disabled(model.isBusy || model.snapshot == nil)
+                    .confirmationDialog(strings.text("Reset Offline Statistics"), isPresented: $confirmingOfflineReset,
+                                        titleVisibility: .visible) {
+                        Button(strings.text("Reset Statistics"), role: .destructive) { Task { await model.resetStatistics() } }
+                        Button(strings.text("Cancel"), role: .cancel) {}
+                    } message: {
+                        Text(strings.text("This clears only your offline statistics. Your current match is kept."))
+                    }
+                Button(strings.text("Reset Online Statistics"), role: .destructive) { confirmingOnlineReset = true }
+                    .confirmationDialog(strings.text("Reset Online Statistics"), isPresented: $confirmingOnlineReset,
+                                        titleVisibility: .visible) {
+                        Button(strings.text("Reset Statistics"), role: .destructive) {
+                            do { try model.onlineStatistics.reset() }
+                            catch { onlineResetFailed = true }
+                        }
+                        Button(strings.text("Cancel"), role: .cancel) {}
+                    } message: {
+                        Text(strings.text("This clears only your online statistics on this device."))
+                    }
             }
         }
         .scrollContentBackground(.hidden)
@@ -40,11 +62,9 @@ struct SettingsView: View {
         .navigationTitle(strings.text("Settings"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .confirmationDialog(strings.text("Reset All Statistics?"), isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button(strings.text("Reset Statistics"), role: .destructive) { Task { await model.resetStatistics() } }
-            Button(strings.text("Cancel"), role: .cancel) {}
-        } message: {
-            Text(strings.text("This clears your local statistics. Your current match is kept."))
+        .alert(strings.text("Statistics could not be reset. Your previous statistics are unchanged."),
+               isPresented: $onlineResetFailed) {
+            Button(strings.text("OK")) {}
         }
     }
 }
