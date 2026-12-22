@@ -1,6 +1,8 @@
 # App presentation
 
-The app opens on Home. New Game is available from Home and match results. Each sheet starts with two computer opponents, Medium difficulty for all bots, and the remembered House Rules. Start Game submits the draft. Replacing an unfinished match requires confirmation and keeps lifetime statistics. Cancelling either step leaves the preference and checkpoint untouched. Continue appears only after a valid active match loads and uses its saved configuration. How to Play, Statistics, and Settings use native navigation. Terminal matches remain saved but do not offer Continue.
+Home offers offline play and [private online rooms](Multiplayer.md). Play with Friends uses a separate, transient table model and connection. Statistics has independent Offline and Online totals with separate resets in Settings. The checkpoint, automatic play and recovery flows below describe offline play.
+
+New Game is available from Home and offline match results. Each sheet starts with two computer opponents, Medium difficulty for all bots, and the remembered House Rules. Start Game submits the draft. Replacing an unfinished match requires confirmation and keeps lifetime statistics. Cancelling either step leaves the preference and checkpoint untouched. Continue appears only after a valid active match loads and uses its saved configuration. How to Play, Statistics, and Settings use native navigation. Terminal matches remain saved but do not offer Continue.
 
 ## Session boundary
 

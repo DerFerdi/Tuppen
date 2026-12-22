@@ -4,7 +4,7 @@
 
 TUPPEN is an open-source iOS adaptation of the traditional German card game Tuppen, played particularly in the Rhineland and Lower Rhine region of Germany.
 
-The app focuses on preserving the character of the game in a simple, offline implementation for iPhone.
+The app focuses on preserving the character of the game in an offline-first implementation for iPhone.
 
 ## About Tuppen
 
@@ -24,7 +24,13 @@ TUPPEN 1.1.0 is available on the App Store. It includes opponent-count selection
 - Local statistics.
 - Independently configurable sound and haptics.
 - VoiceOver controls and descriptions, Reduce Motion, and support for larger text where practical.
-- No accounts, advertising, analytics, or remote backend.
+- No proprietary account service, advertising, analytics, tracking, or custom backend.
+
+### Private rooms in development
+
+The unreleased V5 branch adds **Play with Friends**. One person chooses the number of humans and shares a temporary code. Everyone joins at the same time with an internet connection and Game Center. Review the roster and rules before marking yourself ready. Two to four people can play, with optional computer opponents filling spare seats. The host starts the game and can offer another after the result.
+
+Offline play needs neither sign-in nor internet. Continue always opens the saved offline game. Online tables live only for the current connection and have separate local statistics. See [Private multiplayer](Documentation/Multiplayer.md) for recovery, privacy and limitations.
 
 ## How Tuppen Works
 
@@ -59,13 +65,14 @@ User-facing text is maintained in Apple's [string catalog](Tuppen/Resources/Loca
 
 ## Design Philosophy
 
-The app is intentionally small and offline-first. There are no accounts, advertisements, analytics, virtual currencies, or reward systems. The goal is to make Tuppen easy to play on an iPhone while keeping the rules and character of the game at the center.
+The app is intentionally small and offline-first. It has no proprietary accounts, advertisements, analytics, virtual currencies, or reward systems. The goal is to make Tuppen easy to play on an iPhone while keeping the rules and character of the game at the center.
 
 ## Architecture
 
 - `Tuppen/Domain` contains the authoritative Swift game engine, independent of SwiftUI. See [Game engine](Documentation/GameEngine.md).
 - `Tuppen/AI` receives restricted player views containing only a bot's own hand and public information. `Tuppen/Application` orchestrates sessions and validates every action through the engine.
 - `Tuppen/Persistence` saves versioned local checkpoints containing match state, random streams, and statistics. See [AI and persistence](Documentation/AIAndPersistence.md).
+- `Tuppen/Multiplayer` binds GameKit participants to seats, runs the authoritative host session and sends private updates to each device.
 - `Tuppen/Presentation` renders public state and events, with presentation pacing that keeps turns and responses sequential. See [App presentation](Documentation/AppPresentation.md).
 
 The project uses native Apple frameworks and has no third-party dependencies. Cards are drawn in SwiftUI. The original sound effects have [documented, reproducible synthesis sources](Documentation/Sound.md).
@@ -88,6 +95,8 @@ Debug and Release simulator builds and the non-UI test suite have been verified 
 
 No third-party dependencies need to be installed. The checked-in team and bundle identifiers identify the maintainer's signing configuration; they are not credentials or secrets and may need local overrides. Keep personal signing changes out of unrelated contributions.
 
+Real multiplayer requires [Game Center signing and matchmaking setup](Documentation/GameCenterSetup.md). Follow the [device checklist](Documentation/MultiplayerQA.md) and [privacy review](Documentation/MultiplayerPrivacy.md) before release. Local simulations use no Apple account.
+
 To build for the simulator from the command line:
 
 ```sh
@@ -99,7 +108,7 @@ Use `-configuration Release` to check the release configuration.
 
 ## Testing
 
-The Swift Testing suite covers game rules, AI legality and hidden information, persistence, statistics, application/session behavior, and presentation sequencing.
+The Swift Testing suite covers game rules, AI legality and hidden information, persistence, statistics, application/session behavior, and presentation sequencing. Room tests use the production protocol and game engine with a deterministic in-memory transport. They cover all six table arrangements and 48 House Rules combinations.
 
 List installed destinations, then run all non-UI tests with an available iPhone simulator ID:
 
@@ -114,7 +123,7 @@ Automated UI tests are intentionally not part of the project at this time. UI, a
 
 ## Privacy
 
-Gameplay works offline and requires no account. The app has no analytics, advertising, tracking, or custom backend. Game progress, statistics, and preferences are stored locally; there is no app-managed cloud synchronization.
+Playing against computer opponents works offline without an account. Optional private games use Apple Game Center for authentication, matchmaking and gameplay traffic. The host processes all hands. Other participants receive their own cards and public information. See the [privacy policy](docs/privacy.md) for what leaves the device. TUPPEN has no analytics, advertising, tracking, custom backend or app-managed cloud synchronization.
 
 The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only preference storage through `UserDefaults` using reason `CA92.1`, with no tracking or collected data.
 
@@ -136,7 +145,7 @@ Optional [House Rules](PRODUCT_SPEC.md#v4-house-rules): maximum strokes 7 or 10,
 
 ### V5
 
-The next update will add optional private multiplayer through Apple Game Center and GameKit. It will also include two completed fixes for offline play. New Game remembers the House Rules of the last successfully started match, and the Consecutive Knock Restriction resets at the start of each hand. On upgrade, a valid saved match can supply the initial selection.
+The planned 1.2.0 update combines private room-code multiplayer with two completed fixes for offline play. New Game remembers the House Rules last confirmed by starting an offline match or hosting an online one, and the Consecutive Knock Restriction resets at the start of each hand. On upgrade, a valid saved match can supply the initial selection.
 
 ## Contributing
 
