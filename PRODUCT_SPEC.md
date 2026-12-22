@@ -2,7 +2,7 @@
 
 This document is the authoritative product and game specification for TUPPEN.
 
-TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0. The upcoming 1.1.1 hotfix changes how New Game initializes [House Rules](#persistence-and-new-game-configuration).
+TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0. The upcoming 1.1.1 hotfix remembers [House Rules](#persistence-and-new-game-configuration) for New Game and limits the [Consecutive Knock Restriction](#consecutive-knock-restriction) to one hand.
 
 ## Product
 
@@ -348,15 +348,15 @@ If nobody is poor, the round begins normally at stake 1. If at least one partici
 
 If all active participants are poor, there are no responses to request; play begins at stake 2. Normal seating and opening-lead rules apply to the remaining participants.
 
-For the entire Poverty round, nobody may Knock or claim Four Pictures. Four Pictures bluffing and exchanges are also unavailable. These restrictions do not end when the initial responses finish. The automatic raise neither counts as an ordinary Knock nor changes the participant remembered by the Consecutive Knock Restriction.
+For the entire Poverty round, nobody may Knock or claim Four Pictures. Four Pictures bluffing and exchanges are also unavailable. These restrictions do not end when the initial responses finish. The automatic raise is not an ordinary Knock and leaves the hand without a knocker.
 
 ### Consecutive Knock Restriction
 
-When enabled, remember the participant who made the most recent successful ordinary player-initiated Knock in the match. That participant may not Knock again until a different participant makes an ordinary Knock. Before the first ordinary Knock, this restriction excludes nobody.
+When enabled, the restriction applies only within the current hand (one normal round). The player who made the last successful ordinary Knock cannot Knock again until another player Knocks or the hand ends. A new deal starts with nobody restricted, whether the previous hand ended on the fourth trick or early.
 
-The remembered participant persists across round boundaries. Winning a round, dealing another round, making a Four Pictures claim, or entering a Poverty round does not reset it. Invalid Knock attempts and automatic Poverty raises do not update it. This restriction is additional to the standard requirement that only the current player may Knock before playing, at most once in that turn.
+Individual tricks and Four Pictures exchanges stay within the same hand. Neither changes the last knocker. Invalid attempts and automatic Poverty raises do not count as ordinary Knocks. The usual turn and stake rules still apply.
 
-For example, A Knocks and nobody else Knocks that round. A remains unable to Knock in the next round. Once B makes an ordinary Knock, A becomes eligible under this restriction and B becomes restricted. Other turn and round restrictions still apply.
+For example, A Knocks and wins the first trick. A cannot Knock on the next lead. If B then Knocks, the restriction moves to B and A may Knock on a later turn in the same hand.
 
 ### Four Pictures eligibility and exchange
 
@@ -506,7 +506,7 @@ Save the immutable House Rules configuration with the match. Continue must resto
 
 Every new checkpoint uses save-format version 2, including standard-rules matches and profiles with no match. Read historical version-1 checkpoints using defaults only for missing historical fields, preserving explicitly saved valid options and counters. Loading alone must not rewrite the file; the next successful atomic checkpoint writes version 2. Version-2 data must contain the current schema and pass logical validation without historical defaults hiding corruption. Reject unsupported future versions safely. Match state and all lifetime statistics remain in the same versioned transaction.
 
-Restoration must also preserve the logical progress needed by the active rules: the round-start poor-participant set, last ordinary knocker across rounds, pending Poverty or challenge decisions, original hand awaiting challenge resolution, remaining draw pile and removed hands, and any tiebreak participation and trick progress. Pending claims cannot draw or reveal replacement cards merely because a match was restored. Existing transactional saving, seeded continuation, and statistics double-count prevention still apply. See [AI and persistence](Documentation/AIAndPersistence.md#save-format-and-recovery) for the versioned save format and compatibility behavior.
+Restoration must also preserve the round-start poor-participant set, the current hand's last ordinary knocker, pending Poverty or challenge decisions, the original hand awaiting challenge resolution, remaining draw pile and removed hands, and any tiebreak participation and trick progress. Pending claims cannot draw or reveal replacement cards merely because a match was restored. Existing transactional saving, seeded continuation, and statistics double-count prevention still apply. See [AI and persistence](Documentation/AIAndPersistence.md#save-format-and-recovery) for the versioned save format and compatibility behavior.
 
 The New Game configuration contains a section named House Rules in English and Hausregeln in German, alongside the independent opponent-count and difficulty choices. It offers maximum strokes 7 or 10 and the five rule toggles above. Four Pictures bluffing is configurable only when Four Pictures is enabled; disabling Four Pictures must not leave an enabled dependent option. The expandable native section also explains each option. Match Information shows the saved configuration at the table.
 

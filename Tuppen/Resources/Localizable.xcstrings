@@ -2922,19 +2922,19 @@
         }
       }
     },
-    "The last player to Knock cannot Knock again until another player has Knocked." : {
+    "The last player to Knock can Knock again once another player Knocks or a new hand begins." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wer zuletzt geklopft hat, darf erst wieder klopfen, nachdem jemand anderes geklopft hat."
+            "value" : "Wer zuletzt geklopft hat, darf erst wieder klopfen, wenn jemand anderes klopft oder eine neue Hand beginnt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last player to Knock cannot Knock again until another player has Knocked."
+            "value" : "The last player to Knock can Knock again once another player Knocks or a new hand begins."
           }
         }
       }

@@ -20,7 +20,7 @@ enum HouseRuleOption: CaseIterable, Identifiable {
         case .poverty:
             "Starting a round one stroke before elimination makes you poor. The stake is two: poor players stay in; others Hold or Pass. No Knock or Four Pictures in this round."
         case .consecutiveKnockRestriction:
-            "The last player to Knock cannot Knock again until another player has Knocked."
+            "The last player to Knock can Knock again once another player Knocks or a new hand begins."
         case .fourPictures:
             "On your turn, before your first card and your own Knock, exchange four picture cards for four new cards. Jack, Queen, King, and Ace count, including repeated ranks. You may exchange again while eligible."
         case .bluffing:

@@ -70,7 +70,9 @@ Holding changes no strokes immediately; it accepts the stake for a later loss. R
 
 `HouseRules.standard` preserves seven-stroke elimination with every optional rule off. `MaximumStrokes` admits only seven and ten; the throwing configuration initializer rejects bluffing without Four Pictures. Pass a configuration to `GameEngine.start(..., houseRules:)`; later actions cannot change it.
 
-Poverty fixes `poorParticipants` while dealing a normal round. Its separate response queue contains only non-poor participants in dealer-relative order. It has no synthetic knocker, and the retained poor set disables Knock and Four Pictures for the whole round. `lastOrdinaryKnocker` belongs to the match, so the Consecutive Knock Restriction survives dealing another round.
+Poverty fixes `poorParticipants` while dealing a normal round. Its separate response queue contains only non-poor participants in dealer-relative order. It has no synthetic knocker, and the retained poor set disables Knock and Four Pictures for the whole round.
+
+With Consecutive Knock Restriction enabled, each accepted ordinary Knock moves the restriction to that player. `MatchState.lastOrdinaryKnocker` records it for the current hand, including across tricks and Four Pictures exchanges. `startNextRound` clears it on every new deal, including after a Pass or challenge ends play early. The rule stays enabled. Tiebreak views omit the completed hand's knocker.
 
 Four Pictures checks the claimant's current four-card hand, with repeated picture ranks allowed. Exchanges consume the next four undealt cards and retain removed hands separately for card conservation. The `.mayKnock` turn remains in place, allowing repeated eligible exchanges; an ordinary Knock changes it to `.mustPlay` and ends claim eligibility for that turn.
 

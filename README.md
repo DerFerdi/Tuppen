@@ -120,7 +120,7 @@ The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only p
 
 ## Roadmap
 
-TUPPEN 1.1.0 shipped V2–V4 together. The upcoming 1.1.1 hotfix will remember the House Rules of the last successfully started match. On upgrade, a valid saved match can supply the initial selection. V5 remains planned without a release schedule.
+TUPPEN 1.1.0 shipped V2–V4 together. The upcoming 1.1.1 hotfix will remember the House Rules of the last successfully started match and reset the Consecutive Knock Restriction at the start of each hand. On upgrade, a valid saved match can supply the initial selection. V5 remains planned without a release schedule.
 
 ### V1
 

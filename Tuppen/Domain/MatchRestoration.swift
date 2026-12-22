@@ -161,14 +161,13 @@ private extension MatchState {
               }),
               (2...seats.count).contains(history.initialPlayers.filter { $0.status == .active }.count),
               history.initialPlayers.contains(where: { $0.id == round.dealer && $0.status == .active }),
-              history.lastOrdinaryKnocker == nil || seats.contains(history.lastOrdinaryKnocker!),
-              houseRules.consecutiveKnockRestriction || history.lastOrdinaryKnocker == nil else {
+              // Older journals could seed the deal with a previous hand's knocker.
+              // Only replayed Knocks in this hand may establish a restriction.
+              history.lastOrdinaryKnocker == nil else {
             throw GameError.invalidSavedState
         }
-        if round.number == 1 {
-            guard history.initialPlayers.allSatisfy({ $0.strokes == 0 }), history.lastOrdinaryKnocker == nil else {
-                throw GameError.invalidSavedState
-            }
+        if round.number == 1, !history.initialPlayers.allSatisfy({ $0.strokes == 0 }) {
+            throw GameError.invalidSavedState
         }
         let priorProgress = history.initialPlayers.reduce(0) { $0 + min($1.strokes, threshold) }
         guard round.number - 1 <= priorProgress else { throw GameError.invalidSavedState }
@@ -177,9 +176,9 @@ private extension MatchState {
             players: history.initialPlayers,
             round: GameEngine.deal(
                 number: round.number, dealer: round.dealer, players: history.initialPlayers, deck: deck,
-                houseRules: houseRules, lastOrdinaryKnocker: history.lastOrdinaryKnocker
+                houseRules: houseRules
             ),
-            houseRules: houseRules, lastOrdinaryKnocker: history.lastOrdinaryKnocker
+            houseRules: houseRules
         )
     }
 }

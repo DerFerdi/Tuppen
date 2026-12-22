@@ -147,9 +147,12 @@ struct GameEngine: Sendable {
         guard state.phase == .playing else { throw GameError.matchFinished }
         guard case .finished = state.round.phase else { throw GameError.roundNotFinished }
         let dealer = nextPlayer(after: state.round.dealer, among: state.activePlayers)
+        // Every new deal clears the restriction, including after an early win.
+        // Tricks and Four Pictures exchanges stay within the same hand.
+        state.lastOrdinaryKnocker = nil
         state.round = Self.deal(
             number: state.round.number + 1, dealer: dealer, players: state.players, deck: deck,
-            houseRules: state.houseRules, lastOrdinaryKnocker: state.lastOrdinaryKnocker
+            houseRules: state.houseRules
         )
         return roundStartEvents
     }
@@ -192,7 +195,7 @@ struct GameEngine: Sendable {
             roundPhase: phase, currentTrick: trick, leadSuit: trick.leadSuit,
             completedTricks: tiebreak?.completedTricks ?? round.completedTricks,
             knocks: tiebreak == nil ? round.knocks : [], legalActions: legalActions(for: player),
-            houseRules: state.houseRules, lastOrdinaryKnocker: state.lastOrdinaryKnocker,
+            houseRules: state.houseRules, lastOrdinaryKnocker: tiebreak == nil ? state.lastOrdinaryKnocker : nil,
             poorParticipants: tiebreak == nil ? round.poorParticipants : [],
             povertyResponses: tiebreak == nil ? round.povertyResponses : [],
             revealedHands: tiebreak == nil ? round.revealedHands : [],
@@ -358,7 +361,7 @@ struct GameEngine: Sendable {
 
     static func deal(
         number: Int, dealer: PlayerID, players: [PlayerState], deck: Deck,
-        houseRules: HouseRules = .standard, lastOrdinaryKnocker: PlayerID? = nil
+        houseRules: HouseRules = .standard
     ) -> RoundState {
         let participants = players.filter { $0.status == .active }.map(\.id)
         let dealOrder = seatsAfter(dealer, seats: players.map(\.id)).filter { participants.contains($0) }
@@ -373,7 +376,7 @@ struct GameEngine: Sendable {
             phase: .playing(.mayKnock(dealOrder[0])), currentTrick: TrickState(number: 1)
         )
         if houseRules != .standard {
-            round.history = RoundHistory(initialPlayers: players, deck: deck.cards, lastOrdinaryKnocker: lastOrdinaryKnocker)
+            round.history = RoundHistory(initialPlayers: players, deck: deck.cards, lastOrdinaryKnocker: nil)
         }
         if houseRules.poverty {
             round.poorParticipants = players.filter {
