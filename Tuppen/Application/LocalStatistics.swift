@@ -74,6 +74,25 @@ struct LocalStatistics: Codable, Equatable, Sendable {
               eightCardRulesWon <= eightCardRulesPlayed, fourPicturesBluffs <= fourPicturesExchanges,
               (0...33).contains(highestStakeReached) else { throw PersistenceError.invalidContents }
     }
+
+    /// Combine a completed room match with the local online totals. Reuse
+    /// the same counters as offline play without replaying another seat's events.
+    func adding(_ match: LocalStatistics) throws -> LocalStatistics {
+        var result = self
+        let counters: [WritableKeyPath<LocalStatistics, Int>] = [
+            \.matchesPlayed, \.matchesWon, \.roundsPlayed, \.roundsWon,
+            \.knocksMade, \.knocksHeld, \.knocksPassed, \.eightCardRulesPlayed,
+            \.eightCardRulesWon, \.fourPicturesExchanges, \.fourPicturesBluffs
+        ]
+        for counter in counters {
+            let (total, overflow) = self[keyPath: counter].addingReportingOverflow(match[keyPath: counter])
+            guard !overflow else { throw SessionError.statisticsOverflow }
+            result[keyPath: counter] = total
+        }
+        result.highestStakeReached = max(highestStakeReached, match.highestStakeReached)
+        try result.validate()
+        return result
+    }
 }
 
 private func increment(_ value: inout Int) throws {
