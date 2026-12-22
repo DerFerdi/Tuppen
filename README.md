@@ -116,11 +116,11 @@ Automated UI tests are intentionally not part of the project at this time. UI, a
 
 Gameplay works offline and requires no account. The app has no analytics, advertising, tracking, or custom backend. Game progress, statistics, and preferences are stored locally; there is no app-managed cloud synchronization.
 
-The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only preference storage through `UserDefaults` using reason `CA92.1`, with no tracking or collected data. Optional multiplayer through Apple Game Center / GameKit is a future roadmap item and is not included in V1.
+The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only preference storage through `UserDefaults` using reason `CA92.1`, with no tracking or collected data.
 
 ## Roadmap
 
-TUPPEN 1.1.0 shipped V2–V4 together. The upcoming 1.1.1 hotfix will remember the House Rules of the last successfully started match and reset the Consecutive Knock Restriction at the start of each hand. On upgrade, a valid saved match can supply the initial selection. V5 remains planned without a release schedule.
+TUPPEN 1.1.0 shipped V2–V4 together. The next milestone is V5, tentatively planned for the App Store as TUPPEN 1.2.0. No separate 1.1.1 release is planned.
 
 ### V1
 
@@ -136,7 +136,7 @@ Optional [House Rules](PRODUCT_SPEC.md#v4-house-rules): maximum strokes 7 or 10,
 
 ### V5
 
-Private multiplayer using Apple Game Center / GameKit.
+The next update will add optional private multiplayer through Apple Game Center and GameKit. It will also include two completed fixes for offline play. New Game remembers the House Rules of the last successfully started match, and the Consecutive Knock Restriction resets at the start of each hand. On upgrade, a valid saved match can supply the initial selection.
 
 ## Contributing
 

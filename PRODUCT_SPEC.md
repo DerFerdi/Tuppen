@@ -2,7 +2,9 @@
 
 This document is the authoritative product and game specification for TUPPEN.
 
-TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0. The upcoming 1.1.1 hotfix remembers [House Rules](#persistence-and-new-game-configuration) for New Game and limits the [Consecutive Knock Restriction](#consecutive-knock-restriction) to one hand.
+TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0.
+
+The next milestone is [V5 private multiplayer](#v5--friends), tentatively planned for release as TUPPEN 1.2.0. It will include both completed fixes for offline play. New Game remembers [House Rules](#persistence-and-new-game-configuration), and the [Consecutive Knock Restriction](#consecutive-knock-restriction) applies only within one hand. No separate 1.1.1 release is planned.
 
 ## Product
 
@@ -498,7 +500,7 @@ The new counters follow the existing atomic-save and reset semantics: save them 
 
 ### Persistence and New Game configuration
 
-For the upcoming 1.1.1 hotfix, New Game opens with two opponents, Medium difficulty, and a temporary copy of the remembered House Rules. A fresh installation starts with seven strokes and all optional rules off. Only a successful initial checkpoint updates the remembered selection, including an explicit return to standard rules. Retry uses the originally confirmed values. Editing, cancelling either the sheet or replacement confirmation, and failed saves leave the previous preference intact. Match completion, leaving the table, and resetting statistics preserve it.
+For offline play, New Game opens with two opponents, Medium difficulty, and a temporary copy of the remembered House Rules. A fresh installation starts with seven strokes and all optional rules off. Only a successful initial checkpoint updates the remembered selection, including an explicit return to standard rules. Retry uses the originally confirmed values. Editing, cancelling either the sheet or replacement confirmation, and failed saves leave the previous preference intact. Match completion, leaving the table, and resetting statistics preserve it.
 
 On upgrade, initialize a missing or invalid preference once from a successfully restored active or completed match. A valid preference always takes precedence for New Game. Without a valid match or preference, the previous choice cannot be recovered. Use standard rules until a valid restore or successful start supplies a configuration. Never infer preferences from statistics or rewrite a checkpoint to initialize them.
 
