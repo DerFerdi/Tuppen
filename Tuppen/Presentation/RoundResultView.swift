@@ -87,8 +87,13 @@ struct RoundResultView: View {
 
     @ViewBuilder private var matchActions: some View {
         if let room = model.room {
-            if room.isInterrupted {
+            if room.hasUnsavedResult {
+                Button(strings.text("Retry")) { room.saveResult() }
+                    .accessibilityHint(strings.roomError(.statistics))
+            } else if room.isInterrupted {
                 Text(strings.text("Connection Interrupted")).font(.caption)
+            } else if room.awaitingRematchLobby {
+                Text(strings.text("Waiting for confirmation…")).font(.caption)
             } else if room.canRematch {
                 Button(strings.text("Rematch")) { model.showingRematch = true }
                     .buttonStyle(.borderedProminent)

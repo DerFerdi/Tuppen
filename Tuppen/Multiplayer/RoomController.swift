@@ -17,6 +17,7 @@ final class RoomController {
 
     private(set) var phase: RoomPhase = .disconnected
     private(set) var error: RoomError?
+    private(set) var hasUnsavedResult = false
     private(set) var code: RoomCode?
     private(set) var isHost = false
     private(set) var configuration = RoomConfiguration()
@@ -39,6 +40,8 @@ final class RoomController {
     private var consent = false
     private var availability = 0
     private var away: Set<String> = []
+    private var presenceRevision = 0
+    private var lastPresence: [String: Int] = [:]
     // Keep the original table order through takeovers and rematch voting.
     private var playing = [String]()
     private var matchEdit = 0
@@ -50,6 +53,7 @@ final class RoomController {
     private var submitted: TimeInterval?
     private var started: TimeInterval = 0
     private var nextAutomatic: TimeInterval?
+    private var remainingDelay: TimeInterval?
     private var backgrounded: TimeInterval?
     private var lost: [String: TimeInterval] = [:]
     private var unavailable: Set<String> = []
@@ -57,6 +61,7 @@ final class RoomController {
     private var lastSeen: [String: TimeInterval] = [:]
     private var lastPulse: TimeInterval = 0
     private var syncing: TimeInterval?
+    private var requestedRevision = 0
     private var lastRequest: [String: TimeInterval] = [:]
     static let grace: TimeInterval = 30
 
@@ -109,10 +114,13 @@ final class RoomController {
     var isInterrupted: Bool { paused }
     var pending: Bool { submitted != nil }
     var isReady: Bool { votes.contains(local) }
-    var canRematch: Bool { phase == .completed && peers.count >= 2 && !paused }
+    var awaitingRematchLobby: Bool { phase == .completed && !isHost && edit == matchEdit }
+    var canRematch: Bool {
+        phase == .completed && peers.count >= 2 && !paused && !awaitingRematchLobby && !hasUnsavedResult
+    }
     var canStart: Bool {
         isHost && editing && !paused && configuration.isValid && peers.count == configuration.humans &&
-            votes == Set(peers) && (phase == .completed || peers.count == code?.humans)
+            votes == Set(peers) && (phase == .completed ? canRematch : peers.count == code?.humans)
     }
     var canAct: Bool {
         phase == .active && !pending && !paused && latest?.view?.legalActions.isEmpty == false
@@ -190,6 +198,7 @@ final class RoomController {
         transport.cancel()
         phase = .closed
         error = reason
+        hasUnsavedResult = false
         names = [:]
         local = ""
         host = ""
@@ -210,11 +219,14 @@ final class RoomController {
         consent = false
         availability = 0
         away = []
+        presenceRevision = 0
+        lastPresence = [:]
         edit = 0
         sequence = 0
         received = [:]
         submitted = nil
         nextAutomatic = nil
+        remainingDelay = nil
         backgrounded = nil
         lost = [:]
         unavailable = []
@@ -222,6 +234,7 @@ final class RoomController {
         lastSeen = [:]
         lastRequest = [:]
         syncing = nil
+        requestedRevision = 0
     }
 
     private func handle(_ signal: RoomSignal) {
@@ -241,7 +254,8 @@ final class RoomController {
             guard (creator == key) == isHost else { return close(.hostConflict) }
             local = key
             host = creator
-            names = roster
+            names = roster.mapValues(Self.displayName)
+            guard !names.values.contains("") else { return close(.roster) }
             peers = [host] + roster.keys.filter { $0 != host }.sorted()
             phase = .handshaking
             started = now()
@@ -251,12 +265,13 @@ final class RoomController {
             if !isHost { send(.hello(peers), to: host) }
         case let .data(data, from):
             guard from != local, peers.contains(from), isHost || from == host, !disconnected.contains(from),
-                  let wire = RoomWire.decode(data), wire.room == code?.normalized, wire.creator == host,
-                  wire.revision >= 0, wire.generation >= 0 else { return }
+                  let wire = RoomWire.decode(data), code?.matches(wire.room) == true, wire.creator == host else { return }
             guard wire.protocolVersion == RoomWire.version else {
                 if phase == .handshaking { close(.incompatible) }
                 return
             }
+            if !isHost, let since = lost[host], now() - since >= Self.grace { return close(.hostLost) }
+            guard wire.presenceRevision >= lastPresence[from, default: 0] else { return }
             receive(wire, from: from)
         case let .link(peer, connected):
             guard peer != local, peers.contains(peer), isHost || peer == host else { return }
@@ -271,10 +286,25 @@ final class RoomController {
         }
     }
 
+    // Keep names on one line and prevent embedded direction overrides from
+    // reordering surrounding labels. Preserve natural RTL text and joined emoji.
+    private static func displayName(_ name: String) -> String {
+        var result = ""
+        for scalar in name.unicodeScalars where !scalar.properties.isBidiControl {
+            if scalar.properties.isWhitespace || scalar.properties.generalCategory == .control {
+                if !result.isEmpty && result.last != " " { result.append(" ") }
+            } else {
+                result.unicodeScalars.append(scalar)
+            }
+        }
+        if result.last == " " { result.removeLast() }
+        return result.unicodeScalars.allSatisfy { $0.properties.isDefaultIgnorableCodePoint } ? "" : result
+    }
+
     private func send(_ message: RoomWire.Message, to peer: String) {
         guard let code, peers.contains(peer), peer != local, !disconnected.contains(peer) else { return }
         let wire = RoomWire(room: code.normalized, creator: host, generation: generation,
-                            match: matchID, revision: revision, message: message)
+                            match: matchID, revision: revision, message: message, presenceRevision: presenceRevision)
         do { try transport.send(wire.encoded(), to: peer) }
         catch {
             if error as? RoomError == .interrupted { interrupt(peer) }
@@ -298,10 +328,12 @@ extension RoomController {
         guard wire.match == matchID, wire.generation == generation else {
             // Recover a missed first deal. An old request can never submit an
             // action, and only the current seat's private snapshot is returned.
-            if isHost, case .resync = wire.message, wire.generation == generation - 1, wire.match == previousMatch {
+            if isHost, case .resync(_, let version) = wire.message, wire.generation == generation - 1,
+               wire.match == previousMatch, version == matchEdit, !away.contains(peer) {
                 if lost[peer] != nil { recover(peer) } else { snapshot(for: peer) }
-            } else if !isHost, case .pulse = wire.message, wire.generation == generation + 1, editing {
-                requestSnapshot()
+            } else if !isHost, wire.generation == generation + 1, editing, consent, wire.match != nil {
+                if case .pulse = wire.message { requestSnapshot() }
+                if case .close = wire.message { close(.closed) }
             }
             return
         }
@@ -318,7 +350,7 @@ extension RoomController {
         case .lobby(let lobby) where !isHost && !inPlay && wire.revision == revision:
             accept(lobby)
         case let .ready(number, version, value) where isHost && editing:
-            guard version == edit, number > received[peer, default: 0],
+            guard version == edit, accepts(number, from: peer),
                   wire.revision == revision, !paused else { return sendLobby(to: peer) }
             received[peer] = number
             if value { votes.insert(peer) } else { votes.remove(peer) }
@@ -326,13 +358,13 @@ extension RoomController {
         case let .action(number, action) where isHost && inPlay:
             // A failed local send may leave a gap. Revision and ownership still
             // have to match, and each sequence can be consumed only once.
-            guard number > received[peer, default: 0] else { return }
+            guard accepts(number, from: peer) else { return }
             received[peer] = number
             guard wire.revision == revision, apply(action, from: peer) else {
                 send(.rejected(sequence: number), to: peer)
                 return
             }
-        case .rejected(let number) where !isHost && pending && number == sequence:
+        case .rejected(let number) where !isHost && inPlay && pending && number == sequence && wire.revision >= revision:
             submitted = nil
             error = .rejected
             requestSnapshot()
@@ -341,6 +373,8 @@ extension RoomController {
         case .close where !isHost:
             close(.closed)
         case .presence(let available):
+            guard wire.presenceRevision > lastPresence[peer, default: 0] else { return }
+            lastPresence[peer] = wire.presenceRevision
             if available {
                 away.remove(peer)
                 if isHost { recover(peer) } else { requestSnapshot() }
@@ -349,25 +383,44 @@ extension RoomController {
                 interrupt(peer)
             }
         case let .unavailable(absent, serial) where !isHost:
-            guard serial >= availability, Set(absent).isSubset(of: peers), wire.revision >= revision else { return }
+            guard serial > availability, absent.count <= peers.count, Set(absent).count == absent.count,
+                  !absent.contains(host), Set(absent).isSubset(of: peers), wire.revision >= revision else { return }
             availability = serial
             unavailable = Set(absent)
             refreshPhase()
-        case .resync where isHost:
-            // A foreground request also confirms availability if a separate
-            // resume notice was lost while the link was reconnecting.
+        case let .resync(number, version) where isHost:
+            guard !away.contains(peer) || wire.presenceRevision > lastPresence[peer, default: 0] else { return }
+            // A timeout abandons the outstanding command. Retire its number
+            // before replying, even if the original packet is still in flight.
+            if version == edit, wire.revision == revision, accepts(number, from: peer) {
+                received[peer] = number
+            }
+            lastPresence[peer] = wire.presenceRevision
             away.remove(peer)
             if lost[peer] != nil { recover(peer) } else { snapshot(for: peer) }
         case let .pulse(serial, presence):
             lastSeen[peer] = now()
+            // Only foreground devices send heartbeats. A new one also covers
+            // a missed resume notification on a recovering connection.
+            if wire.presenceRevision > lastPresence[peer, default: 0] {
+                lastPresence[peer] = wire.presenceRevision
+                away.remove(peer)
+            }
             if isHost {
                 if lost[peer] != nil { recover(peer) }
             } else if wire.revision > revision || lost[peer] != nil || presence > availability ||
                         (editing && serial > lobbyRevision) {
-                requestSnapshot()
+                requestSnapshot(atLeast: wire.revision)
             }
         default: break
         }
+    }
+
+    private func accepts(_ number: Int, from peer: String) -> Bool {
+        // A sender has one outstanding command. Allow small delivery gaps
+        // without letting a bogus large number lock out all later input.
+        let last = received[peer, default: 0]
+        return number > last && number - last <= 64
     }
 
     func configure(_ next: RoomConfiguration) {
@@ -378,7 +431,8 @@ extension RoomController {
     }
 
     func ready(_ value: Bool) {
-        guard !isHost, editing, !paused, !pending, isReady != value, peers.count >= 2 else { return }
+        guard !isHost, editing, !paused, !pending, isReady != value, peers.count >= 2,
+              phase != .completed || canRematch else { return }
         sequence += 1
         submitted = now()
         if value { consent = true }
@@ -405,10 +459,13 @@ extension RoomController {
     }
 
     private func accept(_ lobby: RoomWire.Lobby) {
-        guard lobby.edit >= edit, lobby.serial >= lobbyRevision, lobby.edit > 0,
-              lobby.edit <= lobby.serial, lobby.acknowledged >= 0 else { return }
+        guard lobby.edit >= edit, lobby.serial >= lobbyRevision, lobby.edit <= lobby.serial,
+              lobby.ready.count == Set(lobby.ready).count, phase != .completed || lobby.edit > matchEdit else { return }
         if lobby.serial == lobbyRevision {
-            guard lobby.edit == edit, lobby.peers == peers, Set(lobby.ready) == votes, paused else { return }
+            // A terminal snapshot can arrive immediately before this reply.
+            // Retiring a lost vote changes only its acknowledgement.
+            guard lobby.edit == edit, lobby.peers == peers, Set(lobby.ready) == votes,
+                  paused || (pending && lobby.acknowledged == sequence) else { return }
         }
         guard lobby.peers == peers.filter(lobby.peers.contains), lobby.peers.contains(local),
               lobby.peers.first == host, lobby.peers.count == lobby.configuration.humans,
@@ -419,7 +476,7 @@ extension RoomController {
             consent = false
             sequence = 0
             submitted = nil
-        } else if lobby.acknowledged == sequence || syncing != nil {
+        } else if lobby.acknowledged == sequence {
             if !lobby.ready.contains(local) { consent = false }
             submitted = nil
         }
@@ -442,8 +499,9 @@ extension RoomController {
         do {
             let game = try OnlineTable(configuration: configuration, seeds: seeds())
             begin(UUID())
-            preferences.rememberHouseRules(configuration.rules)
             publish(game)
+            // A fatal send can close the room before the first deal commits.
+            if inPlay { preferences.rememberHouseRules(game.configuration.rules) }
         } catch { self.error = .configuration }
     }
 
@@ -460,6 +518,7 @@ extension RoomController {
         received = [:]
         submitted = nil
         lastRequest = [:]
+        requestedRevision = 0
         latest = nil
         phase = .active
     }
@@ -508,21 +567,27 @@ extension RoomController {
             }
             guard !mayConnect else { return }
             let packet = try game.update(for: PlayerID(rawValue: 0), snapshot: replacing)
-            present(packet, replacing: replacing)
-            if !inPlay {
-                prepareRematch()
+            remainingDelay = nil
+            if !game.state.phase.isActive {
+                nextAutomatic = nil
             } else if let actor = game.expectedActor {
                 nextAutomatic = owner(actor) == .computer ? now() + 0.9 : nil
             } else {
                 nextAutomatic = now() + 6
             }
+            present(packet, replacing: replacing)
+            if !inPlay { prepareRematch() }
         } catch { close(.sync) }
     }
 
     private func sendFrame(to peer: String, snapshot: Bool) throws {
         guard let table, peers.contains(peer), let index = playing.firstIndex(of: peer) else { return }
         let packet = try table.update(for: PlayerID(rawValue: index), snapshot: snapshot)
-        send(.frame(.init(peers: peers, edit: matchEdit, packet: packet, snapshot: snapshot)), to: peer)
+        // A departure during rematch voting does not turn a human winner
+        // into a bot when another guest recovers the completed game.
+        let humans = playing.filter { !replaced.contains($0) }
+        send(.frame(.init(peers: humans, edit: matchEdit, packet: packet, snapshot: snapshot,
+                          acknowledged: inPlay ? received[peer, default: 0] : 0)), to: peer)
     }
 
     private func accept(_ frame: RoomWire.Frame, in wire: RoomWire) {
@@ -532,30 +597,46 @@ extension RoomController {
         guard frame.edit == (fresh ? edit : matchEdit) else { return }
         if fresh {
             guard !inPlay, edit > 0, consent, match != matchID, wire.revision == 1 || frame.snapshot else { return }
+            if wire.revision == 1 {
+                let view = frame.packet.projection
+                guard frame.peers == peers, view.roundNumber == 1, view.matchPhase == .playing,
+                      view.stake == 1, view.currentTrick.plays.isEmpty, view.completedTricks.isEmpty,
+                      view.players.allSatisfy({ $0.strokes == 0 && $0.remainingCardCount == 4 }),
+                      frame.snapshot || frame.packet.events == [.roundStarted(number: 1, dealer: view.dealer)]
+                else { return close(.sync) }
+            }
         } else {
             guard matchID == match, wire.revision >= revision, wire.revision != revision || frame.snapshot,
                   inPlay || frame.snapshot && wire.revision == revision else { return }
             if !frame.snapshot && (wire.revision != revision + 1 || syncing != nil || lost[host] != nil) {
-                return requestSnapshot()
+                return requestSnapshot(atLeast: wire.revision)
             }
-        }
-        if !fresh && wire.revision == revision {
-            guard paused, let latest, latest.view == frame.packet.projection.view,
-                  latest.statistics == (frame.packet.statistics ?? LocalStatistics()) else { return }
+            guard wire.revision >= requestedRevision else { return }
         }
         let order = fresh ? peers : playing
-        guard frame.peers == peers.filter(frame.peers.contains), frame.peers.contains(local),
+        let humans = fresh ? peers : order.filter { !replaced.contains($0) }
+        if !fresh && wire.revision == revision {
+            guard paused, frame.peers == humans, let latest, latest.view == frame.packet.projection.view,
+                  latest.statistics == (frame.packet.statistics ?? LocalStatistics()) else { return }
+        }
+        guard frame.peers == humans.filter(frame.peers.contains), frame.peers.contains(local),
               frame.peers.first == host, let index = order.firstIndex(of: local),
               let settings = fresh ? configuration : matchConfiguration,
               !frame.snapshot || frame.packet.events.isEmpty,
               frame.packet.valid(for: PlayerID(rawValue: index), configuration: settings) else { return close(.sync) }
         let finishing = (fresh || inPlay) && !frame.packet.projection.matchPhase.isActive
         if fresh { begin(match) }
+        // An unsolicited same-position recovery is not an acknowledgement.
+        // A terminal snapshot also cannot acknowledge a subsequent lobby vote.
+        if wire.revision > revision || (inPlay && frame.acknowledged == sequence) {
+            submitted = nil
+        }
         revision = wire.revision
-        if fresh || inPlay { replaced.formUnion(Set(playing).subtracting(frame.peers)) }
-        peers = frame.peers
+        if fresh || inPlay {
+            replaced.formUnion(Set(playing).subtracting(frame.peers))
+            peers = frame.peers
+        }
         lastSeen[host] = now()
-        submitted = nil
         if frame.snapshot { synchronized() }
         present(frame.packet, replacing: frame.snapshot)
         if finishing {
@@ -578,8 +659,12 @@ extension RoomController {
         do {
             try statistics.commit(matchID: matchID, player: view.player,
                                   phase: view.matchPhase, statistics: latest.statistics)
+            hasUnsavedResult = false
             if error == .statistics { error = nil }
-        } catch { self.error = .statistics }
+        } catch {
+            hasUnsavedResult = true
+            self.error = .statistics
+        }
     }
 
     private func prepareRematch() {
@@ -599,6 +684,15 @@ extension RoomController {
 
     private func refreshPhase() {
         guard !mayConnect, let view = latest?.view else { return }
+        // Time disconnected should not consume the reading interval or
+        // allow a bot to play as soon as a recovery snapshot arrives.
+        if paused, let nextAutomatic {
+            remainingDelay = max(0, nextAutomatic - now())
+            self.nextAutomatic = nil
+        } else if !paused, let remainingDelay {
+            nextAutomatic = now() + remainingDelay
+            self.remainingDelay = nil
+        }
         if !view.matchPhase.isActive { phase = .completed }
         else if syncing != nil || lost[host] != nil { phase = .reconnecting }
         else if paused { phase = .interrupted }
@@ -608,6 +702,7 @@ extension RoomController {
     func background() {
         guard !mayConnect, backgrounded == nil else { return }
         backgrounded = now()
+        presenceRevision += 1
         if !peers.isEmpty && phase != .handshaking {
             if isHost { broadcast(.presence(false)) } else { send(.presence(false), to: host) }
             refreshPhase()
@@ -617,6 +712,7 @@ extension RoomController {
     func foreground() {
         guard let since = backgrounded else { return }
         backgrounded = nil
+        presenceRevision += 1
         guard !mayConnect, phase != .authenticating else { return }
         guard transport.verifyIdentity() else { return close(.authentication) }
         guard !peers.isEmpty, phase != .handshaking else { return tick() }
@@ -693,14 +789,15 @@ extension RoomController {
         refreshPhase()
     }
 
-    private func requestSnapshot() {
+    private func requestSnapshot(atLeast minimum: Int = 0) {
         guard !isHost, !mayConnect, backgrounded == nil, !disconnected.contains(host) else { return }
         if let since = lost[host], now() - since >= Self.grace { return close(.hostLost) }
+        requestedRevision = max(requestedRevision, minimum)
         if syncing == nil { syncing = now() }
         refreshPhase()
         guard now() - (lastRequest[host] ?? -.infinity) >= 1 else { return }
         lastRequest[host] = now()
-        send(.resync, to: host)
+        send(.resync(sequence: pending ? sequence : 0, edit: edit), to: host)
     }
 
     private func snapshot(for peer: String) {
@@ -715,7 +812,9 @@ extension RoomController {
     }
 
     private func synchronized() {
+        guard !away.contains(host) else { return }
         syncing = nil
+        requestedRevision = 0
         lost[host] = nil
         lastSeen[host] = now()
         refreshPhase()

@@ -21,7 +21,7 @@ The creator selects a human count including themselves. Everyone enters **Play w
 3. The host commits the candidate and assigns the next revision. Each device, including the host, gets a separate `SeatProjection` built from its restricted `PlayerView`. Only the host holds the engine. A modified host could see hands or alter outcomes.
 4. Each device presents its own `SessionUpdate` through the usual table timeline. The local seat is at the bottom. Presentation can trail network reception. A recovery snapshot replaces queued animation and speech without replaying effects. The queue collapses to current state at 24 pending updates.
 
-Only the host schedules automatic play. It waits at human decisions, takes one bot step at a time after about 0.9 seconds, and deals after a six-second round recap. Bots use the existing strategies with their own restricted views. The host continues serving after elimination. Eliminated players watch public play and cannot skip ahead. Eligible Eight-Card-Rule participants receive their new hands despite reaching the normal stroke limit.
+Only the host schedules automatic play. It waits at human decisions, takes one bot step at a time after about 0.9 seconds, and deals after a six-second round recap. Interruptions pause the remaining interval. Bots use the existing strategies with their own restricted views. The host continues serving after elimination. Eliminated players watch public play and cannot skip ahead. Eligible Eight-Card-Rule participants receive their new hands despite reaching the normal stroke limit.
 
 ## Protocol and privacy
 
@@ -29,7 +29,9 @@ Only the host schedules automatic play. It waits at human decisions, takes one b
 
 Frames carry public events and one seat's hand and legal choices. A challenge makes the original hand public. Historical revelations, still-held public cards and public discards are separate. Unchallenged discards, private replacement hands, deal order, random streams and replay material stay off other devices. `RoomEvent` requires an explicit mapping for each engine event. Snapshots omit events. Only terminal frames include personal counters. Guest validation checks identities, sizes, player references, scoring bounds and legal-action shape. Only the trusted host has the information to validate the full game.
 
-The transport limits messages to 32 KiB and buffers at most 64 callbacks and 16 early packets. Overflow ends the connection. Missing revisions or five seconds without a response trigger a private snapshot request. Requests are throttled and recovery expires after about 30 seconds. A new search invalidates old callbacks.
+The transport limits messages to 32 KiB and buffers at most 64 callbacks and 16 early packets. Overflow ends the connection. Missing revisions or five seconds without a response trigger a private snapshot request. A snapshot must cover the most recent known gap. A request can retire one outstanding action or vote in the current revision and edit. The host acknowledges the sequence even if the command never arrived. A delayed copy then has no effect. A terminal snapshot cannot acknowledge a rematch vote. Requests are throttled and recovery expires after about 30 seconds. A new search invalidates old callbacks.
+
+The connection also orders background and foreground notices independently of game actions. Earlier snapshots cannot cancel a later background notice. The host keeps the original seats and actual takeovers for the result, even if a human leaves before another device recovers it. The next lobby has its own surviving roster and requires a new vote. Use the same build on all QA devices while the first wire format is still in development.
 
 ## Interruptions and results
 

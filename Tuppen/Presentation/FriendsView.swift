@@ -111,7 +111,7 @@ struct FriendsView: View {
             .onChange(of: room.seats) { old, seats in
                 guard room.phase == .lobby || table.showingRematch else { return }
                 let changes = seats.compactMap { seat -> String? in
-                    guard !seat.isHost, !seat.isBot, let before = old.first(where: { $0.id == seat.id }),
+                    guard !seat.isHost, !seat.isBot, let before = old.first(where: { $0.id == seat.id && $0.name == seat.name }),
                           before.ready != seat.ready else { return nil }
                     return strings.text("\(strings.name(of: seat)): \(strings.text(seat.ready ? "Ready" : "Not Ready"))")
                 }
