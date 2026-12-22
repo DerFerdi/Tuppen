@@ -1,6 +1,8 @@
 # AI and persistence
 
-The application layer supports one human and one, two, or three computer opponents independently of the game UI. `GameSession` owns the engine, automatic progression, random streams, and local checkpoint. It has no SwiftUI dependency. One caller must serialize access to a session and own its save file; concurrent sessions must not write the same file. The app uses the actor-owned adapter described in [App presentation](AppPresentation.md).
+This document covers offline play with one human and one, two, or three computer opponents. `GameSession` owns the engine, automatic progression, random streams, and local checkpoint. It has no SwiftUI dependency. One caller must serialize access to a session and own its save file. The app uses the actor-owned adapter described in [App presentation](AppPresentation.md).
+
+[Private multiplayer](Multiplayer.md) reuses the same engine, bot strategies and human counter definitions. Its host runs an independent live table. Each device stores its own completed [online results](MultiplayerPrivacy.md) separately from the offline checkpoint.
 
 ## Match configuration
 

@@ -15,7 +15,7 @@ If a room does not connect, check Game Center sign-in and Screen Time restrictio
 
 If play pauses, return to the game promptly on the same device and account. A brief interruption may recover. After about 30 seconds a computer may take over a missing guest's seat. If the host leaves permanently, the match ends without a result. Continue opens your saved offline game only.
 
-Statistics has separate Offline and Online views. Online totals update when your device receives a completed result. You can reset each category independently in Settings.
+Statistics has separate Offline and Online views. Online totals update when your device saves a completed result. If saving fails, use Retry on the result screen before leaving. An unsaved result is lost when the room closes. You can reset each category independently in Settings.
 
 ## Help
 

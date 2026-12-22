@@ -12,7 +12,16 @@ The host accumulates the same per-human counters used offline in memory. Poverty
 
 The host is trusted. Bounds and consistency checks cannot establish whether a modified host reported a truthful result. A terminal update delivers only the recipient's counters. `OnlineStatisticsStore` atomically replaces `Application Support/Tuppen/online-statistics.json` with the updated totals, draw count and latest 64 match UUIDs in schema version 1. This file contains no player identities, cards or room codes. The replay guard survives resets and process restarts. Earlier games outside that window are rejected by the live protocol's match identity. A failed write consumes no ID. A rematch has a new ID.
 
-Online totals belong to this installation, so switching Game Center accounts does not switch the counters. Offline reset affects only the offline checkpoint. A separate online reset clears online totals and allows explicit recovery from an unreadable statistics file. Online play has no saved Continue.
+Online totals belong to this installation, so switching Game Center accounts does not switch the counters. Offline reset affects only the offline checkpoint. A separate online reset clears online totals and allows explicit recovery from an unreadable statistics file. A failed result save leaves Retry available on the result screen before rematch consent. Leaving the room or terminating the app discards an unsaved result. Online play has no saved Continue.
+
+## Questions for the release owner
+
+Use the [App Privacy Details guidance](https://developer.apple.com/app-store/app-privacy-details/) for the actual submission. The privacy manifest describes the app binary. It does not answer the service and account questions on the App Store label.
+
+1. For the required **Gameplay Content** disclosure for multiplayer matching, is **App Functionality** the sole purpose? Can the developer or a partner link the data to a player, account or device?
+2. Which Game Center reports, support messages or diagnostics are accessible to the developer or partners beyond servicing a real-time request? Do they retain game activity, handles, player IDs, real names, crash data or performance data? For each retained category, what is the purpose, linkage, retention period and deletion process?
+3. Does the shipping build or any partner combine data across other companies' apps or sites for advertising or share data with a broker? The current app has no such integration. Confirm the tracking answer against the release build.
+4. Do the final label, archive privacy report, policy and support URLs agree? Resolve discrepancies with Apple before publishing. Apple's own Game Center processing is described separately in its privacy notice.
 
 ## Before submitting
 
