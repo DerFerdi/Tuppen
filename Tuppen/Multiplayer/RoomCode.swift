@@ -9,6 +9,12 @@ struct RoomCode: Equatable, Sendable {
     var normalized: String { "\(humans)\(suffix)" }
     var display: String { "\(humans)-\(suffix.prefix(4))-\(suffix.suffix(4))" }
 
+    /// Network identities must be canonical ASCII. Swift string equality also
+    /// accepts canonically equivalent Unicode spellings such as K for K.
+    func matches(_ value: String) -> Bool {
+        normalized.utf8.elementsEqual(value.utf8)
+    }
+
     init?(_ text: String) {
         var symbols = ""
         for character in text {

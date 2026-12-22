@@ -35,13 +35,14 @@ final class GameCenterTransport: RoomTransport {
                 if !self.verifyIdentity() { self.fail(.authentication) }
             }
         }
+        // Even a previously signed-in player receives a completion callback.
+        // A cached isAuthenticated flag cannot approve a new search on its own.
         GKLocalPlayer.local.authenticateHandler = { @Sendable [weak self] controller, error in
             DispatchQueue.main.async {
                 guard let self, self.request?.peer == attempt else { return }
                 self.authenticate(controller, error: error)
             }
         }
-        if GKLocalPlayer.local.isAuthenticated { authenticate(nil, error: nil) }
     }
 
     func verifyIdentity() -> Bool {
@@ -99,12 +100,8 @@ final class GameCenterTransport: RoomTransport {
 
     private func authenticate(_ controller: UIViewController?, error: Error?) {
         guard let request else { return }
-        if account != nil {
-            // GameKit can run the handler again on foregrounding or account changes.
-            if controller != nil || !verifyIdentity() { fail(.authentication) }
-            return
-        }
         if let controller {
+            guard account == nil else { return fail(.authentication) }
             guard signIn !== controller else { return }
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             guard var presenter = scenes.first(where: { $0.activationState == .foregroundActive })?
@@ -116,14 +113,25 @@ final class GameCenterTransport: RoomTransport {
             return
         }
         let local = GKLocalPlayer.local
-        guard local.isAuthenticated, !local.gamePlayerID.isEmpty else {
-            return fail(Self.failure(error, fallback: .authentication))
+        let authenticated = local.isAuthenticated
+        do {
+            let verified = try Self.authenticatedAccount(
+                authenticated ? local.gamePlayerID : nil,
+                restricted: authenticated && local.isMultiplayerGamingRestricted, previous: account, error: error
+            )
+            // Foregrounding may deliver another success for the same account.
+            guard account == nil else { return }
+            account = verified
+        } catch {
+            return fail(error)
         }
-        guard !local.isMultiplayerGamingRestricted else { return fail(.restricted) }
-        account = local.gamePlayerID
         let attempt = request.peer
         matching = Task { [weak self] in
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, self?.request?.peer == attempt else { return }
+            guard self?.verifyIdentity() == true else {
+                self?.fail(.authentication)
+                return
+            }
             do {
                 let match = try await GKMatchmaker.shared().findMatch(for: request.makeRequest())
                 // A cancelled search may still produce a live match well into a retry.
@@ -138,6 +146,15 @@ final class GameCenterTransport: RoomTransport {
             }
         }
         receive?(.searching)
+    }
+
+    static func authenticatedAccount(
+        _ id: String?, restricted: Bool, previous: String?, error: Error?
+    ) throws(RoomError) -> String {
+        if let error { throw failure(error, fallback: .authentication) }
+        guard let id, !id.isEmpty, previous == nil || previous == id else { throw .authentication }
+        guard !restricted else { throw .restricted }
+        return id
     }
 
     private func attach(_ match: GKMatch, attempt: String) {

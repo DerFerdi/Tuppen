@@ -34,8 +34,7 @@ struct GameCenterRequest {
         var host: String?
         var peers: [String] = []
         for properties in [local] + others {
-            guard let properties,
-                  properties["partyCode"] as? String == code.normalized,
+            guard let properties, let partyCode = properties["partyCode"] as? String, code.matches(partyCode),
                   properties["humanCount"] as? String == String(code.humans)
             else { throw RoomError.configuration }
             guard properties["protocolVersion"] as? String == String(RoomWire.version)
