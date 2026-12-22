@@ -14,6 +14,8 @@ enum AppFailure: Equatable {
 /// disk transaction and returns restricted, immutable data for rendering.
 @MainActor @Observable
 final class AppModel {
+    let preferences: AppPreferences
+
     var path: [AppScreen] = [] {
         didSet {
             navigationIntent = UUID()
@@ -62,10 +64,12 @@ final class AppModel {
     }
 
     init(
+        preferences: AppPreferences,
         driver: SessionDriver = SessionDriver(), clock: any TableClock = ContinuousTableClock(),
         effects: any TableEffects = NativeTableEffects(),
         announcements: any TableAnnouncements = NativeTableAnnouncements()
     ) {
+        self.preferences = preferences
         self.driver = driver
         self.clock = clock
         self.effects = effects
@@ -108,7 +112,7 @@ final class AppModel {
         guard hasLoaded, !isBusy else { return }
         newMatchBotCount = .two
         newMatchDifficulty = .medium
-        newMatchHouseRules = .standard
+        newMatchHouseRules = preferences.rememberedHouseRules ?? .standard
         isChoosingNewMatch = true
     }
 
@@ -195,10 +199,17 @@ final class AppModel {
             switch command {
             case .load:
                 snapshot = try await driver.load()
+                // Upgrade from 1.1.0 using only a validated match, including a
+                // completed one. A failed restore can still supply rules on Retry.
+                if let rules = view?.houseRules, preferences.rememberedHouseRules == nil {
+                    preferences.rememberHouseRules(rules)
+                }
                 hasLoaded = true
                 settle()
             case .newMatch(let botCount, let difficulty, let houseRules):
                 let update = try await driver.newMatch(botCount: botCount, difficulty: difficulty, houseRules: houseRules)
+                retryCommand = nil
+                if let rules = update.view?.houseRules { preferences.rememberHouseRules(rules) }
                 // A completed save remains authoritative even after leaving.
                 // Only the still-current navigation request may open the table.
                 if navigationRequest == navigationIntent, !Task.isCancelled { path = [.game] }

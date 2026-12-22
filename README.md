@@ -14,7 +14,7 @@ Like many traditional card games, Tuppen has regional and table-specific variati
 
 ## Features
 
-TUPPEN 1.0 is available on the App Store with two computer opponents and the original fixed ruleset. The features below describe the combined V2–V4 update being prepared as TUPPEN 1.1.0, which has not yet been published. Opponent-count selection, difficulty selection, and House Rules are not included in the published 1.0 version.
+TUPPEN 1.1.0 is available on the App Store. It includes opponent-count selection, difficulty selection, and House Rules.
 
 - Fully offline play for one human player, with a choice of one to three computer opponents for each new match.
 - Easy, Medium, or Hard computer difficulty, shared by all opponents in the match. The default is two opponents on Medium.
@@ -120,7 +120,7 @@ The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only p
 
 ## Roadmap
 
-The repository implements V2 opponent-count selection, V3 difficulty, and V4 House Rules, including their interface. These changes are being prepared for the combined TUPPEN 1.1.0 update and remain unreleased. The published App Store version is TUPPEN 1.0 with the V1 scope below. V5 remains a future plan without a release schedule.
+TUPPEN 1.1.0 shipped V2–V4 together. The upcoming 1.1.1 hotfix will remember the House Rules of the last successfully started match. On upgrade, a valid saved match can supply the initial selection. V5 remains planned without a release schedule.
 
 ### V1
 
@@ -132,7 +132,7 @@ Choose one, two, or three computer opponents and Easy, Medium, or Hard difficult
 
 ### V4
 
-Optional [House Rules](PRODUCT_SPEC.md#v4-house-rules): maximum strokes 7 or 10, Poverty, Consecutive Knock Restriction, Four Pictures with optional bluffing, and Eight-Card-Rule. Choose these options in the expandable House Rules section of New Game. Defaults remain seven strokes with every optional rule off. Continue preserves the saved configuration, available from Match Information at the table. The tutorial explains the options, and Statistics includes Four Pictures and tiebreak counters. See [App presentation](Documentation/AppPresentation.md#house-rules) for the interface boundary.
+Optional [House Rules](PRODUCT_SPEC.md#v4-house-rules): maximum strokes 7 or 10, Poverty, Consecutive Knock Restriction, Four Pictures with optional bluffing, and Eight-Card-Rule. Choose these options in the expandable House Rules section of New Game. Fresh installations start with seven strokes and every optional rule off. Continue preserves the saved configuration, available from Match Information at the table. The tutorial explains the options, and Statistics includes Four Pictures and tiebreak counters. See [App presentation](Documentation/AppPresentation.md#house-rules) for the interface boundary.
 
 ### V5
 

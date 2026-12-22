@@ -1,6 +1,6 @@
 # App presentation
 
-The app opens on Home. New Game opens a compact sheet for one, two, or three computer opponents and Easy, Medium, or Hard difficulty. Two opponents, Medium, seven strokes, and all optional House Rules off are preselected; the difficulty applies to every bot. The same sheet is available from match results. Start Game submits the count, difficulty, and House Rules; replacing an unfinished match requires one confirmation and keeps lifetime statistics. The selections are temporary drafts, reset each time the sheet opens. Cancelling or changing them never writes a save. Continue appears only after a valid active match loads and uses its saved configuration. How to Play, Statistics, and Settings use native navigation. Terminal matches remain saved but do not offer Continue.
+The app opens on Home. New Game is available from Home and match results. Each sheet starts with two computer opponents, Medium difficulty for all bots, and the remembered House Rules. Start Game submits the draft. Replacing an unfinished match requires confirmation and keeps lifetime statistics. Cancelling either step leaves the preference and checkpoint untouched. Continue appears only after a valid active match loads and uses its saved configuration. How to Play, Statistics, and Settings use native navigation. Terminal matches remain saved but do not offer Continue.
 
 ## Session boundary
 
@@ -42,7 +42,7 @@ Double tapping the table submits Knock only when the engine advertises it and pr
 
 ## House Rules
 
-New Game has an expandable native House Rules section. `HouseRuleOption` shares localized labels and explanations with How to Play. The draft stores the authoritative immutable `HouseRules` type; changing a selection constructs another validated value. Disabling Four Pictures clears bluffing. Opening a new draft always resets to the standard rules. Match Information reads `SessionUpdate`, not the draft, and pauses progression until dismissed. Its public-card section lists only `knownHands`, never historical exchanged hands.
+New Game has an expandable native House Rules section. `HouseRuleOption` shares localized labels and explanations with How to Play. The draft stores the authoritative immutable `HouseRules` type; changing a selection constructs another validated value. Disabling Four Pictures clears bluffing. Opening a new draft copies the remembered rules, falling back to seven strokes and all options off. Match Information reads `SessionUpdate`, not the draft, and pauses progression until dismissed. Its public-card section lists only `knownHands`, never historical exchanged hands.
 
 Poverty uses the existing reserved Hold/Pass region without inventing a knocker. The table identifies poor participants and stake two. Four Pictures and all Knock entry points use the same engine-provided legal-action gate. Pending challenges identify the claimant and offer Challenge/Decline only to the current responder. The busy guard prevents repeated submissions, and each bot response goes through the existing owned task and transactional driver.
 
@@ -60,7 +60,11 @@ A failed restore leaves Home safe, hides Continue, and offers a localized explan
 
 ## Language and preferences
 
-`AppPreferences` stores language, sound, and haptics in `UserDefaults`, separately from match data. System chooses among supported language preferences, with English as fallback. Deutsch and English select their language explicitly. Sound and haptics are independently checked for every timeline cue; see [Table sound and haptics](Sound.md) for the native service and original asset provenance.
+The app shares one main-actor `AppPreferences` instance between `AppModel` and the SwiftUI environment. Language, sound, haptics, and the New Game preference live in local `UserDefaults`. System chooses among supported language preferences, with English as fallback. Deutsch and English select their language explicitly. Sound and haptics are independently checked for every timeline cue. See [Table sound and haptics](Sound.md).
+
+The upcoming 1.1.1 hotfix stores all six settings as one JSON-encoded `HouseRules` value under `rememberedHouseRules`. The domain decoder rejects incomplete or inconsistent values as a whole. A missing or invalid value allows one-time initialization from the validated `PlayerView` on load, including a completed match. An explicitly saved standard selection is valid and takes precedence. Without a valid save there is no history to recover, so New Game uses standard rules and a later successful restore can still initialize the preference.
+
+After `SessionDriver.newMatch` saves the initial checkpoint, `AppModel` remembers the returned rules before checking navigation or presenting the deal. Backgrounding or leaving during that write can cancel presentation without losing a successful selection. The checkpoint and `UserDefaults` writes are separate. Termination before the preference reaches disk can leave the previous selection in place. Continue always uses the checkpoint.
 
 `GameStrings` resolves `Localizable.xcstrings` through the selected compiled language bundle, including interpolated names and card accessibility labels. The same locale is supplied to SwiftUI for formatting. Catalog entries are maintained for both English and German. Unused Swift symbol generation is disabled so compact format keys such as scoring deltas need not become Swift identifiers. Changing language updates presentation without restarting the session or writing the game file. Stable seat IDs determine opponent numbering, including after elimination.
 
@@ -84,7 +88,7 @@ Non-UI tests cover localized descriptions and plurals, tutorial content, complet
 
 ## Manual verification
 
-- Expand House Rules in both languages and at large text sizes. Check seven/ten strokes, every toggle, the Four Pictures/bluffing dependency, and default reset. Cancel or retry a replacement and inspect the saved configuration in Match Information after relaunch.
+- Expand House Rules in both languages and at large text sizes. Start a ten-stroke match with optional rules, relaunch, and check New Game. Cancel replacement and check Continue in Match Information. Start a standard match and confirm the next draft remembers it. Check that disabling Four Pictures clears bluffing.
 - Play Poverty with one and several poor players. Verify stake two, poor labels, sequential Hold/Pass, and no Knock or Four Pictures action. Check the consecutive Knock restriction through the menu, gesture, and VoiceOver action.
 - Make truthful and false Four Pictures claims, both challenged and unchallenged. Original cards must appear before a challenged verdict and penalty; replacement cards follow resolution. Check repeated exchanges, elimination during a challenge, returning from background, and no public disclosure of unchallenged or bot replacement cards.
 - Inspect the Eight-Card-Rule on small portrait iPhones with two through four participants, both languages, and larger text. Check all eight human cards are selectable, all bot backs fit, the fourth trick is ordinary, the eighth is decisive, and winner/collection precede the final result. Check spectator skipping and participant acknowledgment.

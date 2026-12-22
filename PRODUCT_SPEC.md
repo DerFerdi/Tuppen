@@ -2,7 +2,7 @@
 
 This document is the authoritative product and game specification for TUPPEN.
 
-The completed current development baseline includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with their interface. Sections describing V1 retain the scope of TUPPEN 1.0, which is already published on the App Store. The combined V2–V4 update remains unreleased. The standard rules below remain the default; only the explicitly enabled options in [V4 House Rules](#v4-house-rules) override them. V4 includes dedicated Easy / Medium / Hard tactics.
+TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0. The upcoming 1.1.1 hotfix changes how New Game initializes [House Rules](#persistence-and-new-game-configuration).
 
 ## Product
 
@@ -300,7 +300,7 @@ Do not play or evaluate any remaining unfinished trick. Immediate victory takes 
 
 ## V4 House Rules
 
-V4 adds optional House Rules to the existing game. This section is the authoritative specification for those options and their interactions. The current development branch supports these options in New Game and at the table; they have not been released to users.
+TUPPEN 1.1.0 introduced optional House Rules in New Game and at the table. This section defines the options and their interactions. Only explicitly enabled options override the standard rules.
 
 ### Product terminology
 
@@ -497,6 +497,10 @@ A Poverty raise or Four Pictures declaration/challenge is not an ordinary human 
 The new counters follow the existing atomic-save and reset semantics: save them with the accepted transition, do not count failed saves or restored historical events, and let a reset affect counters without changing the match. Historical profiles without these counters start them at zero; do not reconstruct them from old play.
 
 ### Persistence and New Game configuration
+
+For the upcoming 1.1.1 hotfix, New Game opens with two opponents, Medium difficulty, and a temporary copy of the remembered House Rules. A fresh installation starts with seven strokes and all optional rules off. Only a successful initial checkpoint updates the remembered selection, including an explicit return to standard rules. Retry uses the originally confirmed values. Editing, cancelling either the sheet or replacement confirmation, and failed saves leave the previous preference intact. Match completion, leaving the table, and resetting statistics preserve it.
+
+On upgrade, initialize a missing or invalid preference once from a successfully restored active or completed match. A valid preference always takes precedence for New Game. Without a valid match or preference, the previous choice cannot be recovered. Use standard rules until a valid restore or successful start supplies a configuration. Never infer preferences from statistics or rewrite a checkpoint to initialize them.
 
 Save the immutable House Rules configuration with the match. Continue must restore those exact settings. Changing the choices for a future New Game must not mutate an existing checkpoint. Historical saves without a V4 configuration must load with maximum strokes 7 and Poverty, Consecutive Knock Restriction, Four Pictures, Four Pictures bluffing, and Eight-Card-Rule all off. Existing opponent-count and difficulty compatibility remains intact.
 
@@ -935,7 +939,7 @@ Difficulty belongs in interchangeable AI strategies rather than the core engine.
 
 ### V4 — House Rules
 
-The authoritative [House Rules specification](#v4-house-rules) covers maximum strokes 7 or 10, Poverty, Consecutive Knock Restriction, Four Pictures with optional bluffing, and Eight-Card-Rule. The backend, dedicated bot tactics, New Game configuration, and table interactions are implemented, with standard configuration as the default. V4 remains unreleased.
+The authoritative [House Rules specification](#v4-house-rules) covers maximum strokes 7 or 10, Poverty, Consecutive Knock Restriction, Four Pictures with optional bluffing, and Eight-Card-Rule. These options and their bot tactics shipped in TUPPEN 1.1.0.
 
 ### V5 — Friends
 

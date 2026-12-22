@@ -19,6 +19,7 @@ enum AppLanguage: String, CaseIterable, Sendable {
 @MainActor @Observable
 final class AppPreferences {
     private let defaults: UserDefaults
+    private static let houseRulesKey = "rememberedHouseRules"
 
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var soundEnabled: Bool { didSet { defaults.set(soundEnabled, forKey: "soundEnabled") } }
@@ -34,4 +35,17 @@ final class AppPreferences {
 
     var locale: Locale { language.locale() }
     var strings: GameStrings { GameStrings(locale: locale) }
+
+    // Keep absence distinct from an explicit seven-stroke selection. Decoding
+    // the whole value also enforces the domain's Four Pictures dependency.
+    var rememberedHouseRules: HouseRules? {
+        guard let data = defaults.data(forKey: Self.houseRulesKey) else { return nil }
+        return try? JSONDecoder().decode(HouseRules.self, from: data)
+    }
+
+    func rememberHouseRules(_ rules: HouseRules) {
+        // A preference failure must never turn a committed match into a retry.
+        guard let data = try? JSONEncoder().encode(rules) else { return }
+        defaults.set(data, forKey: Self.houseRulesKey)
+    }
 }
