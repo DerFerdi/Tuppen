@@ -4,13 +4,30 @@ TUPPEN uses [GameKit party codes](https://developer.apple.com/documentation/game
 
 ## Signing and version compatibility
 
-1. Use the existing iOS app `com.DerFerdi.Tuppen` and its current team. Check that the App ID allows Game Center. Both app configurations request the [Game Center entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.game-center) through `Tuppen/Tuppen.entitlements`. Keep automatic signing and confirm the device build has a matching provisioning profile and a signed `com.apple.developer.game-center` value of `true`.
+1. Use the existing iOS app `com.DerFerdi.Tuppen` and its current team. If Xcode reports a pending Program License Agreement, the Account Holder must review and accept it before provisioning can proceed. Check that the App ID allows Game Center. Both app configurations request the [Game Center entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.game-center) through `Tuppen/Tuppen.entitlements`. Keep automatic signing and confirm the device build has a matching provisioning profile and a signed `com.apple.developer.game-center` value of `true`.
 2. In App Store Connect, open TUPPEN and select the upcoming iOS version. [Enable Game Center for that version](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-an-app-version-for-game-center/).
 3. Before device testing, add TUPPEN itself under [Multiplayer Compatibility](https://developer.apple.com/help/app-store-connect/configure-game-center/add-multiplayer-compatibility). Select the first multiplayer-enabled iOS version as the earliest compatible release, planned for 1.2.0. Exclude earlier offline versions and other apps. Keep future versions compatible only while they share the wire protocol.
 
-## One-time queue configuration
+Confirm the signed QA build's version is compatible with the selected Game Center version. An older offline version number in the project may fall outside that range. [Prerelease games use the production Game Center environment](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-testing-game-center), so use dedicated test accounts and private codes.
 
-An authorized maintainer can use an authenticated App Store Connect API client with the base URL `https://api.appstoreconnect.apple.com`. Keep credentials outside the repository and app. Follow Apple's [rule and queue creation guide](https://developer.apple.com/documentation/gamekit/finding-players-using-matchmaking-rules).
+## Team-scoped setup
+
+The [setup tool](../Tools/check_game_center.py) uses the App Store Connect API. Run it from a trusted development or CI environment with Python 3.9 or later. Give the authorized operator a short-lived JWT through the secure `ASC_BEARER_TOKEN` environment variable. Keep credentials out of the app, repository, logs and chat. The token must have access to TUPPEN’s existing App Store record and the team's matchmaking resources. The tool checks the bundle ID of app `6819442657` before proceeding.
+
+| Mode of `Tools/check_game_center.py` | Behavior |
+| --- | --- |
+| No arguments | Run the offline regression tests. No API access. |
+| `--inspect` | Verify existing resources with GET requests only. Fail if incomplete. |
+| `--preview` | Read the same resources and list proposed creations without writing. |
+| `--apply com.DerFerdi.Tuppen.PrivateRoom` | After explicit approval of the preview, create missing resources and verify the resulting configuration. |
+
+Review the preview for the intended team before authorizing any writes. Use one operator at a time. The tool uses POST only for missing resources. It checks the resulting configuration after every creation and links the queue last. If a request times out or the new resource is not yet visible, stop, wait for the service to converge and repeat the preview. Creation is not a single transaction. An interrupted setup can resume from a partially populated, unattached rule set.
+
+The tool rejects divergent settings, shared sets, team assignments, classic or experimental matchmaking on this queue, and missing rules on an already connected queue. Investigate these cases before changing anything live. It never updates or deletes existing resources. A successful inspection verifies configuration only. Signing, version compatibility and live connectivity require separate checks.
+
+## App Store Connect request details
+
+The following requests use the base URL `https://api.appstoreconnect.apple.com`. See Apple's [rule and queue creation guide](https://developer.apple.com/documentation/gamekit/finding-players-using-matchmaking-rules) and the [App Store Connect OpenAPI specification](https://developer.apple.com/documentation/appstoreconnectapi) for the current schema.
 
 First inspect `GET /v1/gameCenterMatchmakingRuleSets` and `GET /v1/gameCenterMatchmakingQueues?include=ruleSet,experimentRuleSet`. Check all pages. Reuse matching resources. If either reference name already points to different settings, stop and review the existing associations. Only create missing resources in the dedicated TUPPEN configuration.
 
@@ -25,8 +42,7 @@ First inspect `GET /v1/gameCenterMatchmakingRuleSets` and `GET /v1/gameCenterMat
          "ruleLanguageVersion": 1,
          "minPlayers": 2,
          "maxPlayers": 4
-       },
-       "relationships": {}
+       }
      }
    }
    ```
@@ -56,7 +72,7 @@ First inspect `GET /v1/gameCenterMatchmakingRuleSets` and `GET /v1/gameCenterMat
    | `SameHumanCount` | `requests[0].properties.humanCount == requests[1].properties.humanCount` |
    | `SameProtocolVersion` | `requests[0].properties.protocolVersion == requests[1].properties.protocolVersion` |
 
-   All three rules must remain pairwise `COMPATIBLE` checks for the entire search. Never relax them with age. Inspect [the rule set's rules](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-gamecentermatchmakingrulesets-_id_-rules) before associating the queue.
+   [Game Center applies every compatible rule to pairs of requests](https://developer.apple.com/documentation/gamekit/matchmaking-rules). The two indices refer to each pair being evaluated, even for a four-player room. All three comparisons must pass. Equality is transitive, so a group of three or four compatible requests shares all three values. None of these expressions depends on time. Never relax them with age. Inspect [the rule set's rules](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-gamecentermatchmakingrulesets-_id_-rules) before associating the queue.
 
 3. Create the queue with `POST /v1/gameCenterMatchmakingQueues`, using the same rule set ID. Omit classic matchmaking bundle IDs and experimental rule sets. The [queue name](https://developer.apple.com/documentation/gamekit/gkmatchrequest/queuename) is case-sensitive, unique within the team and written in reverse-DNS form with ASCII letters, digits, hyphens or periods.
 
@@ -90,8 +106,6 @@ Eight random characters from a 31-symbol alphabet give over 850 billion possible
 
 ## Verification
 
-The optional [read-only verifier](../Tools/check_game_center.py) runs an offline self-check by default with `python3 Tools/check_game_center.py`. For an authorized inspection, supply a short-lived App Store Connect JWT as `ASC_BEARER_TOKEN` through a secure environment and pass `--inspect`. It only issues GET requests to Apple, verifies the queue, associated rule set and exact expressions, and stops on incomplete pages. It cannot verify signing, app version compatibility or live connectivity.
-
-Use Apple's [rule set test endpoint](https://developer.apple.com/documentation/gamekit/testing-matchmaking-rules) with synthetic requests for each size. Equal properties for the three compatibility checks should produce a group. Vary one check at a time and verify separation even with long queue times. Test too few requests for each exact size.
+Use Apple's [rule set test endpoint](https://developer.apple.com/documentation/gamekit/testing-matchmaking-rules) with synthetic requests for each size. Equal properties for the three compatibility checks should produce a group. Vary each of the three properties on one participant at a time, including the third and fourth, and verify separation even with long queue times. Test too few requests for each exact size. The setup tool does not submit test traffic.
 
 Finally test signed builds on two to four iPhones with separate eligible Game Center accounts, including players who are not friends. Verify sign-in, cancellation, retry, roster agreement, isolation of simultaneous rooms with different codes and failure without enough humans. Inspect returned properties on devices without logging codes, personal identifiers or card data. A simulator build alone cannot verify these services.
