@@ -18,7 +18,7 @@ Product philosophy:
 
 There are:
 
-* no accounts
+* no proprietary accounts
 * no ads
 * no analytics
 * no virtual currencies
@@ -945,19 +945,43 @@ The authoritative [House Rules specification](#v4-house-rules) covers maximum st
 
 ### V5 — Friends
 
-Add optional private multiplayer using Apple Game Center / GameKit.
+Play with Friends adds private, live games on iPhone using Game Center and GameKit. V5 targets iOS 18 and later. It has no custom backend, public matchmaking, friend-list access, chat, rankings, achievements, or spectator service. Offline play remains independent of network access and authentication. Entering online play must preserve offline Continue, statistics, random streams, and save format 2. Online matches are transient, with no persistent Continue or promised recovery after termination.
 
-No proprietary account system.
+#### Rooms and lobby
 
-No permanent custom backend.
+The creator chooses the number of human players including themselves and the total seats before creating a room. Two humans can play at a table of two, three, or four. Three humans can play at a table of three or four. Four humans fill four seats. Fill spare seats with computer opponents sharing Easy, Medium, or Hard difficulty. Default to two humans, two seats, Medium, and the remembered House Rules.
 
-The host device acts as the authoritative game server.
+Generate a temporary room code with a human-count prefix and eight unpredictable, easy-to-read characters. Offer native copy, share, and paste. Accept either case and ignore harmless separators. Anyone with the code may attempt to join without a friendship or invitation. Codes are matchmaking identifiers, neither globally reserved nor authentication credentials. All human players must authenticate and be eligible for Game Center multiplayer. Start authentication only for online play.
 
-Clients send actions.
+Use a dedicated Game Center matchmaking queue requiring equal party codes, human counts, and protocol versions without relaxation. Request the exact number of human devices. Never fall back to public matching. Show the code and intended size while waiting, without invented participants or progress. Allow cancellation and retry. Reject incompatible clients, roster mismatches, and missing or conflicting creators before dealing. Discard stale callbacks and release abandoned connections.
 
-The host validates them, updates the same game engine used offline, and distributes the authoritative result.
+After handshake, show the connected roster, creator as host, roles, readiness, connection status, code, seats, bot difficulty, and all House Rules. Only the host can edit the configuration. The requested human count is fixed during formation. Changing it requires a new room. Changing total seats, shared difficulty, or rules invalidates guest readiness. Disabling Four Pictures clears bluffing. All guests must acknowledge the current configuration before the host can start exactly one match. Lock the configuration for play. A successful host start may remember the rules. Guests, edits, and cancellations leave preferences unchanged.
 
-Host migration is not required for the first multiplayer release.
+#### Authority and privacy
+
+The creator's device is trusted and remains authoritative even after elimination. It owns seating, the same engine used offline, deals, independent private random streams, bot decisions, scoring, results, and revision order. A modified host could inspect or alter the game. There is no host migration. Only the host runs bots, using the existing strategies and their own restricted views. Pause automation for human decisions and interruptions.
+
+Bind each human seat to its authenticated transport sender. Validate local and remote intentions against the expected actor and engine legal actions, including ordered Knock, Poverty, and Four Pictures responses. Apply all ordinary rules and all V4 options unchanged, including the per-hand Knock restriction, repeated exchanges, public challenges, and decisive eighth trick.
+
+Use reliable, bounded messages with an independent protocol version, room and match identities, command identities, and host revisions. Reject unknown, malformed, oversized, duplicate, stale, unauthorized, or out-of-phase commands without advancing the engine, counters, randomness, or revision. Reject incompatible versions before play. Recover gaps with an authorized snapshot.
+
+Each device displays only its seat's view. Send private hands and legal actions only to their owners. Share public events, played cards, scores, decisions, and actual challenge revelations. Distinguish retained public cards from exchanged ones. Keep hidden discards, replacement cards, unchallenged bluff truth, undealt cards, random streams, checkpoints, and journals private. The same limits apply to recovery, results, accessibility, errors, and logs. Never log codes or credentials.
+
+#### Table and lifecycle
+
+Seat the local participant at the bottom. Show Game Center names, identifiable bots, current decisions, pending commands, interruptions, and spectator status. Preserve existing controls, gesture, VoiceOver actions, pacing, sound, and haptics. Gate input on committed legal actions and prevent duplicate or optimistic submissions. Present revisions sequentially, independently of network reception. Replace stale presentation on resynchronization without repeating effects. The host advances results automatically after a reading interval. Eliminated players may watch public play without hidden cards. Skip to Result is unavailable online.
+
+Pause for an interruption and allow approximately 30 seconds for the same authenticated participant to recover through the existing connection. On backgrounding signal unavailability where possible. On return verify the room, connection, and account and resynchronize before resuming. Do not rely on background execution. After timeout or confirmed departure, replace a guest with a bot where transport permits, retaining cards, strokes, and pending obligations. Use the shared difficulty or Medium if no bots were configured. Announce replacement and revoke the guest's seat for that match. Never recruit strangers. If continuation is unsafe, end the session with a clear explanation.
+
+Confirm voluntary host departure and end the room for everyone. Permanent host loss ends play without a winner or defeat. Temporary host loss blocks input until recovery and synchronization. All errors must offer an appropriate return, retry, or cancellation path.
+
+After a result, allow a rematch on the surviving connection with at least two humans and unanimous consent. Participants may decline or leave. Reuse valid settings by default, allow host edits, and renew readiness after changes. Start with a new identity, engine, random streams, revisions, command tracking, and counters. Reject delayed messages from earlier games.
+
+#### Statistics and accessibility
+
+Keep Online and Offline statistics separate and independently resettable. Mirror the existing human-scoped counter definitions, including completed draws, Poverty decisions, private bluff classification, and tiebreak completion. Accumulate in memory and persist only the local participant's counters once per authoritative completed match, with bounded durable deduplication. Never count an abandoned match, bot takeover actions, or a duplicate result. Online counters depend on the trusted host. Keep online card state and Game Center identities out of lifetime statistics.
+
+Localize all controls, errors, and the multiplayer guide in English and German. Support small portrait screens, Dynamic Type, Reduce Motion, readable room codes, full accessible names, and concise readiness and connection announcements. Retain the beginner guide and the offline flow.
 
 ## Development Phases
 
