@@ -4,7 +4,7 @@ This document is the authoritative product and game specification for TUPPEN.
 
 TUPPEN 1.1.0 is the published App Store release. It includes V2 opponent-count selection, V3 Easy / Medium / Hard difficulty, and V4 House Rules with dedicated bot tactics. Sections describing V1 retain the scope of TUPPEN 1.0.
 
-The next milestone is [V5 private multiplayer](#v5--friends), tentatively planned for release as TUPPEN 1.2.0. It will include both completed fixes for offline play. New Game remembers [House Rules](#persistence-and-new-game-configuration), and the [Consecutive Knock Restriction](#consecutive-knock-restriction) applies only within one hand. No separate 1.1.1 release is planned.
+The upcoming TUPPEN 1.2.0 update combines [V5 private multiplayer](#v5--friends) with two fixes for offline play. New Game remembers [House Rules](#persistence-and-new-game-configuration), and the [Consecutive Knock Restriction](#consecutive-knock-restriction) applies only within one hand.
 
 ## Product
 

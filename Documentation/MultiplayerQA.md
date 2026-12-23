@@ -1,6 +1,8 @@
 # Private multiplayer on physical iPhones
 
-**Pending physical verification.** Use a signed build with the same multiplayer protocol on every phone. Simulator tests cannot verify Game Center provisioning, sign-in or peer connectivity. Record pass, failure or pending for each check with the build, iOS versions, device sizes, roles and networks. Record where a failure occurred and whether it repeated. Keep room codes, player IDs, display names and private cards out of reports.
+**1.2.0 (3) is pending physical verification.** The signed archive, Game Center configuration and version compatibility have been checked. Sign-in, matchmaking and play between iPhones remain untested.
+
+Use the same signed build on every phone. Record pass, failure or pending for each check with the build, iOS versions, device sizes, roles and networks. Record where a failure occurred and whether it repeated. Keep room codes, player IDs, display names and private cards out of reports.
 
 ## A. Establish the first two-phone connection
 

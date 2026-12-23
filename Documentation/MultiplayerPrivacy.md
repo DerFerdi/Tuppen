@@ -14,21 +14,38 @@ The host is trusted. Bounds and consistency checks cannot establish whether a mo
 
 Online totals belong to this installation, so switching Game Center accounts does not switch the counters. Offline reset affects only the offline checkpoint. A separate online reset clears online totals and allows explicit recovery from an unreadable statistics file. A failed result save leaves Retry available on the result screen before rematch consent. Leaving the room or terminating the app discards an unsaved result. Online play has no saved Continue.
 
-## Questions for the release owner
+## App Store Connect checklist for 1.2.0
 
-Use the [App Privacy Details guidance](https://developer.apple.com/app-store/app-privacy-details/) for the actual submission. The privacy manifest describes the app binary. It does not answer the service and account questions on the App Store label.
+Apple's [App Privacy definitions](https://developer.apple.com/app-store/app-privacy-details/) explicitly call for Gameplay Content for multiplayer matching. For other categories, distinguish information available to the developer or a partner beyond a real-time request from device-only processing and Apple's own collection. The developer and partners do not keep individual Game Center, usage or diagnostic records from play.
 
-1. For the required **Gameplay Content** disclosure for multiplayer matching, is **App Functionality** the sole purpose? Can the developer or a partner link the data to a player, account or device?
-2. Which Game Center reports, support messages or diagnostics are accessible to the developer or partners beyond servicing a real-time request? Do they retain game activity, handles, player IDs, real names, crash data or performance data? For each retained category, what is the purpose, linkage, retention period and deletion process?
-3. Does the shipping build or any partner combine data across other companies' apps or sites for advertising or share data with a broker? The current app has no such integration. Confirm the tracking answer against the release build.
-4. Do the final label, archive privacy report, policy and support URLs agree? Resolve discrepancies with Apple before publishing. Apple's own Game Center processing is described separately in its privacy notice.
+| Field | Answer for this build |
+| --- | --- |
+| Data collection | **Yes** |
+| User Content → Gameplay Content | **Select** for matching and live play |
+| Gameplay Content → Purpose | **App Functionality** only |
+| Gameplay Content → Linked to the user's identity | **Yes**, based on authenticated play |
+| Gameplay Content → Used for tracking | **No** |
+| Other purposes | Leave Third-Party Advertising, Developer’s Advertising or Marketing, Analytics, Product Personalization and Other Purposes unchecked |
+| Identifiers → User ID, Device ID | Leave both unchecked. GameKit handles and scoped identifiers are used during the session. Peer and match UUIDs identify connections and games. |
+| Contact Info, Contacts, other User Content | Leave unchecked, including Name, Email Address, Customer Support and messages. Support email and public GitHub issues are initiated outside the app. There is no chat, in-app support form or friends-list access. |
+| Usage Data, Diagnostics | Leave unchecked, including Product Interaction, Crash Data and Performance Data. The app has no reporting SDK or developer telemetry endpoint. |
+| Remaining data types | Leave unchecked. No other collection identified. |
+| Privacy Policy URL | [https://derferdi.github.io/Tuppen/privacy/](https://derferdi.github.io/Tuppen/privacy/) |
+| Privacy Choices URL | Optional. Leave blank. |
+| Support URL in version metadata | [https://derferdi.github.io/Tuppen/support/](https://derferdi.github.io/Tuppen/support/) |
+
+**Linkage is a judgment about this implementation.** During a match each device can associate a move with an authenticated Game Center player. A temporary peer key preserves that association. Apple gives no specific linkage ruling for this design. Treat gameplay as linked even though the saved counters omit names. There is no use of data across companies for advertising or measurement and no sharing with a data broker.
+
+Reassess User ID if the developer or a partner starts keeping handles or player identifiers, and Name if they keep real names. Revisit usage and diagnostic categories if anyone obtains reports beyond Apple's own processing. Evaluate each new data type for its actual purposes, linkage and tracking. Support correspondence is deleted when the request is resolved.
+
+The [privacy manifest](../Tuppen/PrivacyInfo.xcprivacy) declares app-only preferences under `CA92.1`, no tracking or tracking domains and no collected data types. The App Store questionnaire separately asks about multiplayer. Compare the archive privacy report with the answers above. [Manage App Privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) explains that publishing answers updates the live product page. Keep them accurate for the version on sale when coordinating the update.
+
+## App Review notes
+
+Offline play needs no account. To try online play, use two iPhones with separate Game Center accounts that allow multiplayer. Both players choose **Play with Friends**. On the first phone, choose **Create Room**, set **Human players** and **Total seats** to two and confirm. While the host waits, choose **Join Room** on the second phone and enter the temporary code shown on the first. Check the names and rules. The guest taps **Ready** and the host taps **Start Game**. Game Center friendship is optional.
 
 ## Before submitting
 
-- [ ] Confirm the signed app and provisioning profile include `com.apple.developer.game-center`. Check the correct app version and private queue in App Store Connect. Exercise the signed build on separate devices with distinct accounts. [Apple's Game Center testing notes](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-testing-game-center) explain how prerelease activity can be visible.
-- [ ] Review the archive's privacy report against [Apple's required-reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). The app uses its own defaults for preferences ([CA92.1](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons)). This implementation adds no direct file timestamp, disk capacity, boot time or active keyboard queries. The manifest declares no tracking, tracking domains or developer-collected data.
-- [ ] Reconcile the actual build, Game Center reports, retained diagnostics and any service access with [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/). Apple explicitly instructs apps with multiplayer matching to declare **Gameplay Content** on the label. Prepare that disclosure for **App Functionality**. Apple also distinguishes developer or partner access beyond servicing the real-time request from on-device processing and Apple's own collection. There is no developer endpoint retaining match data here. Verify the account's accessible records and resolve any uncertainty with Apple before submission. Avoid carrying forward a blanket no-collection answer.
-- [ ] Check any additional data the developer or a partner retains. Include **User ID** for retained handles or identifiers, **Name** for retained real names and the appropriate diagnostics categories for retained reports. Assess linkage to players and actual purposes, then align the manifest and App Store answers. Optional play alone does not exempt collected data. There is no advertising or cross-app tracking.
-- [ ] Verify on-device behavior with Game Center signed out, multiplayer restricted, identity changed, network interrupted and the devices on the same Wi-Fi. Check for unexpected permission prompts and review [local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) if any appear. TUPPEN adds no Bonjour browser, local server or custom socket.
-- [ ] Confirm errors, logs, screenshots for review and support instructions disclose no codes, identifiers or hidden cards. Verify offline play remains available and both statistics resets work independently.
-- [ ] Approve and publish the [policy](../docs/privacy.md) and [support page](../docs/support.md) for release. Check the in-app Settings link and App Store Connect URLs against the published pages. Include instructions for two reviewers to start a private game. See [App Review Guidelines §5.1.1](https://developer.apple.com/app-store/review/guidelines/#privacy).
+- [ ] Check the product page preview, Settings link, policy and support URLs against [App Review Guidelines §5.1.1](https://developer.apple.com/app-store/review/guidelines/#privacy). Keep room codes, player identities and private cards out of review materials and logs.
+- [ ] Follow the [physical-device checklist](MultiplayerQA.md), including sign-in restrictions, account changes, interrupted connections, offline Continue and separate resets. The [verified service configuration](GameCenterSetup.md) cannot establish that two phones can play together.
+- [ ] Check for unexpected prompts on shared Wi-Fi and review [local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) if any appear. TUPPEN adds no Bonjour browser, local server or custom socket.

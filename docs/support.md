@@ -5,39 +5,34 @@ permalink: /support/
 
 # TUPPEN Support
 
-TUPPEN is an open-source iOS adaptation of the traditional German card game Tuppen.
+## Playing offline
 
-## Play with Friends
+Choose **New Game** to play against computer opponents without an account or internet connection. **Continue** resumes your saved offline game. Starting a new offline match replaces that save.
 
-Offline games work without an account or internet. In versions with Play with Friends, everyone joining a room needs an internet connection, a compatible version of TUPPEN and a separate Game Center account that allows multiplayer.
+If a saved game cannot be opened after an update, try **Retry** before starting over. The offline match and its statistics share one file. Replacing an unreadable save also replaces the offline statistics in it.
 
-If a room does not connect, check Game Center sign-in and Screen Time restrictions. Have one person create a fresh room for the exact number of human players. Everyone else should enter that same code while the host is waiting. Check the names before you mark yourself ready. A change to the table settings requires another confirmation.
+In versions with **Play with Friends**, joining an online room leaves your offline game intact. Starting a game as host remembers your House Rules for next time. Joining as a guest keeps your own choices.
 
-If play pauses, return to the game promptly on the same device and account. A brief interruption may recover. After about 30 seconds a computer may take over a missing guest's seat. If the host leaves permanently, the match ends without a result. Continue opens your saved offline game only.
+## Starting a private game
 
-Statistics has separate Offline and Online views. Online totals update when your device saves a completed result. If saving fails, use Retry on the result screen before leaving. An unsaved result is lost when the room closes. You can reset each category independently in Settings.
+If your version includes **Play with Friends**, each person needs a compatible version of TUPPEN, an internet connection and a separate Apple Game Center account with multiplayer enabled. You do not need to be Game Center friends.
 
-## Help
+1. One person chooses **Play with Friends → Create Room**. Count the host among the human players. Extra seats are filled by computer opponents.
+2. Share the temporary code privately. While the host is waiting, everyone else chooses **Join Room** and enters the full code, including the first digit.
+3. Check the names and House Rules in the lobby. Each guest taps **Ready**, then the host taps **Start Game**. Changing the settings clears guest readiness.
 
-If you encounter a problem with the app, please include:
+If the room does not connect, check Game Center sign-in and Screen Time restrictions on each phone. Make sure everyone is joining at the same time and the number of people matches the first digit of the code. If the search expires or you see an unexpected player, create a new room with a fresh code.
 
-- your iPhone model
-- your iOS version
-- the TUPPEN app version
-- a short description of what happened
+If play pauses, return promptly on the same phone and account. After about 30 seconds a computer may take over a missing guest's seat. If the host leaves permanently, an unfinished match ends without a result. Online matches cannot be resumed through **Continue**.
 
-For an online issue, include the number of people and whether you were hosting or joining. Leave out room codes, player names, account details and private cards. GitHub issues are public.
+## Statistics and settings
+
+Language, sound, haptics and remembered rules stay on your iPhone. Online totals cover completed results saved on this device across Game Center accounts. If saving fails, tap **Retry** before leaving the room. An unsaved result is lost when the room closes. You can reset offline and online statistics separately in **Settings**.
 
 ## Contact
 
-For bug reports and technical issues, you can use the TUPPEN GitHub repository:
+For technical issues, [report a bug on GitHub](https://github.com/DerFerdi/Tuppen/issues). For other questions or privacy requests, email [ferdinand.majcherek@web.de](mailto:ferdinand.majcherek@web.de).
 
-https://github.com/DerFerdi/Tuppen/issues
+For bug reports, include your iPhone model, iOS version, TUPPEN version and a short description of the problem. For an online issue, include the number of people and whether you were hosting or joining. GitHub issues are public. Leave out room codes, player names, account details and private cards.
 
-For other enquiries:
-
-**Email:** ferdinand.majcherek@web.de
-
-## Privacy
-
-TUPPEN has no custom account service, advertising, analytics or tracking. The [privacy policy](../privacy/) explains local storage and optional Game Center play.
+TUPPEN has no developer-operated accounts, advertising, analytics or tracking. The [privacy policy](https://derferdi.github.io/Tuppen/privacy/) explains what the app stores, what other players see and how Apple handles Game Center information.

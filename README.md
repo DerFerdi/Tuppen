@@ -26,11 +26,11 @@ TUPPEN 1.1.0 is available on the App Store. It includes opponent-count selection
 - VoiceOver controls and descriptions, Reduce Motion, and support for larger text where practical.
 - No proprietary account service, advertising, analytics, tracking, or custom backend.
 
-### Private rooms in development
+### Coming in 1.2.0
 
-The unreleased V5 branch adds **Play with Friends**. One person chooses the number of humans and shares a temporary code. Everyone joins at the same time with an internet connection and Game Center. Review the roster and rules before marking yourself ready. Two to four people can play, with optional computer opponents filling spare seats. The host starts the game and can offer another after the result.
+The upcoming update adds **Play with Friends** for two to four people. The host shares a temporary room code. Everyone joins at the same time using an internet connection and Apple Game Center. Guests check the players and House Rules before marking themselves ready. Computer opponents can fill spare seats.
 
-Offline play needs neither sign-in nor internet. Continue always opens the saved offline game. Online tables live only for the current connection and have separate local statistics. See [Private multiplayer](Documentation/Multiplayer.md) for recovery, privacy and limitations.
+Playing against the computer still works without signing in or going online. **Continue** opens the saved offline game. Online matches last only for the session and have separate local statistics. See [Private multiplayer](Documentation/Multiplayer.md) for details.
 
 ## How Tuppen Works
 
@@ -83,7 +83,7 @@ The project uses native Apple frameworks and has no third-party dependencies. Ca
 - macOS with Xcode and an iOS SDK supporting the deployment target.
 - Swift 6 language mode, as configured in the project.
 
-Debug and Release simulator builds and the non-UI test suite have been verified with **Xcode 27.0**. Compatibility with older Xcode versions has not been established; 27.0 is the tested version, not a claimed minimum.
+Debug and Release simulator builds and the non-UI test suite have been verified with **Xcode 27.2**. The minimum supported Xcode version has not been established.
 
 ## Building
 
@@ -95,7 +95,7 @@ Debug and Release simulator builds and the non-UI test suite have been verified 
 
 No third-party dependencies need to be installed. The checked-in team and bundle identifiers identify the maintainer's signing configuration; they are not credentials or secrets and may need local overrides. Keep personal signing changes out of unrelated contributions.
 
-Real multiplayer requires [Game Center signing and matchmaking setup](Documentation/GameCenterSetup.md). Follow the [device checklist](Documentation/MultiplayerQA.md) and [privacy review](Documentation/MultiplayerPrivacy.md) before release. Local simulations use no Apple account.
+For a separate app or development team, configure [Game Center signing and matchmaking](Documentation/GameCenterSetup.md) for that team. Local room simulations use no Apple account. The 1.2.0 Game Center configuration has been verified. [Play between physical iPhones](Documentation/MultiplayerQA.md) remains untested.
 
 To build for the simulator from the command line:
 
@@ -123,13 +123,13 @@ Automated UI tests are intentionally not part of the project at this time. UI, a
 
 ## Privacy
 
-Playing against computer opponents works offline without an account. Optional private games use Apple Game Center for authentication, matchmaking and gameplay traffic. The host processes all hands. Other participants receive their own cards and public information. See the [privacy policy](docs/privacy.md) for what leaves the device. TUPPEN has no analytics, advertising, tracking, custom backend or app-managed cloud synchronization.
+Game Center handles authentication and matchmaking when a player creates or joins a room. The host's iPhone runs the game and processes every hand. Guests receive public play and their own private information. TUPPEN stores preferences, offline progress and statistics locally.
 
-The bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy) declares app-only preference storage through `UserDefaults` using reason `CA92.1`, with no tracking or collected data.
+See the [privacy policy](https://derferdi.github.io/Tuppen/privacy/) and [support page](https://derferdi.github.io/Tuppen/support/). The [multiplayer privacy review](Documentation/MultiplayerPrivacy.md) explains the App Store disclosures and the bundled [privacy manifest](Tuppen/PrivacyInfo.xcprivacy).
 
 ## Roadmap
 
-TUPPEN 1.1.0 shipped V2–V4 together. The next milestone is V5, tentatively planned for the App Store as TUPPEN 1.2.0. No separate 1.1.1 release is planned.
+TUPPEN 1.1.0 shipped V2–V4 together. The source for 1.2.0 (build 3) includes V5 and both offline fixes. This version has not yet been released on the App Store.
 
 ### V1
 
@@ -145,7 +145,7 @@ Optional [House Rules](PRODUCT_SPEC.md#v4-house-rules): maximum strokes 7 or 10,
 
 ### V5
 
-The planned 1.2.0 update combines private room-code multiplayer with two completed fixes for offline play. New Game remembers the House Rules last confirmed by starting an offline match or hosting an online one, and the Consecutive Knock Restriction resets at the start of each hand. On upgrade, a valid saved match can supply the initial selection.
+Alongside private rooms, New Game remembers the House Rules last confirmed by starting an offline match or hosting an online one. Joining a room as a guest leaves that choice alone. On upgrade, a valid saved match can supply the initial selection. The Consecutive Knock Restriction now resets at the start of each hand.
 
 ## Contributing
 

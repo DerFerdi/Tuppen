@@ -2,11 +2,13 @@
 
 TUPPEN uses [GameKit party codes](https://developer.apple.com/documentation/gamekit/letting-players-join-matches-using-party-codes) and real-time peer-to-peer matches. The queue lives in the developer team's App Store Connect account. Building the app or running its tests does not create that queue.
 
+For TUPPEN 1.2.0, a read-only check after setup confirmed the private queue, its rule set and all three equality rules below. Game Center is enabled for iOS 1.2.0 and its only compatible version is TUPPEN iOS 1.2.0. [Device-to-device testing](MultiplayerQA.md) remains pending. A fork needs its own App Store record and team resources. The tool checks the original TUPPEN record.
+
 ## Signing and version compatibility
 
 1. Use the existing iOS app `com.DerFerdi.Tuppen` and its current team. If Xcode reports a pending Program License Agreement, the Account Holder must review and accept it before provisioning can proceed. Check that the App ID allows Game Center. Both app configurations request the [Game Center entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.game-center) through `Tuppen/Tuppen.entitlements`. Keep automatic signing and confirm the device build has a matching provisioning profile and a signed `com.apple.developer.game-center` value of `true`.
 2. In App Store Connect, open TUPPEN and select the upcoming iOS version. [Enable Game Center for that version](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-an-app-version-for-game-center/).
-3. Before device testing, add TUPPEN itself under [Multiplayer Compatibility](https://developer.apple.com/help/app-store-connect/configure-game-center/add-multiplayer-compatibility). Select the first multiplayer-enabled iOS version as the earliest compatible release, planned for 1.2.0. Exclude earlier offline versions and other apps. Keep future versions compatible only while they share the wire protocol.
+3. Under [Multiplayer Compatibility](https://developer.apple.com/help/app-store-connect/configure-game-center/add-multiplayer-compatibility), select TUPPEN itself and set the earliest compatible iOS version to 1.2.0. Exclude earlier offline versions and other apps. Keep future versions compatible only while they share the wire protocol.
 
 Confirm the signed QA build's version is compatible with the selected Game Center version. An older offline version number in the project may fall outside that range. [Prerelease games use the production Game Center environment](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-testing-game-center), so use dedicated test accounts and private codes.
 
